@@ -56,7 +56,7 @@ syntax Expression ::= Bool | Int | String | Id |Value |ElementaryTypeName
                     | NewExpression
                     | IndexAccess    
                     | MemberAccess   
-                    | FunctionCall 
+                    | FunctionCall // TODO: this is an "internal" op. Should be made clear. 
                     | MemOp
                     | "(" Expression ")"	   [bracket]
                     > SimpleExpression1 
@@ -91,6 +91,8 @@ syntax Expression ::= Bool | Int | String | Id |Value |ElementaryTypeName
                     | BinaryConvert(Expression,Expression) [strict]
                     | Max(Int,Int)
                     | Min(Int,Int)
+                    
+
                                          
 syntax BuiltinParam ::= "msg"	  		   [prefer]
                       | "msg.sender"   [prefer]
@@ -312,6 +314,7 @@ syntax Statement ::= IfStatement
                    | ForStatement 
                    | Block 
                    | OtherStatements 
+                   
 
 syntax OtherStatements ::= DoWhileStatement 
                          | "continue" ";"
@@ -321,14 +324,17 @@ syntax OtherStatements ::= DoWhileStatement
                          | "throw" ";"
                          | SimpleStatement ";" [strict]
                          | "require" "(" Expression ")" ";" 
-                         | "_;"
+                         | "_;" // Why not "_" ";"? Is this needed anyways?
                          | FunExe(Statements)
-                         | FunctionCall ";" [strict]
+                         //| FunctionCall ";" [strict] // TODO: should prolly not be here (handle as Expression Statement instead)
                          | ExeWhile(Statements)
                          | InitStmts(SimpleStatements) 
                          | EndLoop(Statements)
                          | "revert" "(" ExpressionList ")" ";"
                          | ExeCounters(SimpleStatements)
+                         // TODO: using [strict] below breaks things
+                         //| "logValue" "(" Expression ")" ";" [strict]      
+                         
                                                                 
 //syntax StateVariableDeclarations ::= List{StateVariableDeclaration,"" }
 //  syntax FunctionDefinitions ::= List{FunctionDefinition,"" }
@@ -399,6 +405,7 @@ syntax SolidityItem ::=  pcsContractParts(Id,ContractParts)
                       | writeToAddress(Int,Expression,Id)
                       | writeIndexToAddress(Int,Expression,Int)
                       | readIndexAddress(Int,Int)
+                      
          
 syntax MemOp ::= allocate(Expression,TypeName,Id,Expression,Expression)
                | read(Expression)
@@ -419,7 +426,7 @@ syntax KResult ::=  Values | AllValues
   
 syntax SimpleStatement ::= VariableDefinition 
                          | SimpleExpression3 
-                       //| FunctionCall 
+                         | FunctionCall 
                          | IncDecExpression 
                          | NewExpression 
                          | AllValues
@@ -550,7 +557,7 @@ syntax FunctionItem ::= returnValue(Statements)	[strict]
                       | UpdateContext(Int)
                       | createTransaction(List)
                       | Call(Id,Values)
-
+                      
 syntax Id ::= "returns" [reject]
 
 syntax HexNumber ::= r"0x[0-9a-fA-F]+" [token]
