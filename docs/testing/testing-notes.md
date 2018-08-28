@@ -26,6 +26,7 @@ Instead, we may want to only check for specific "output". How do we obtain such 
 * `logValue(123) // prints 123 on stdout`
 * `logValue(functionCall(...)) // prints result of function call`
 
+(in conjunction with an auxiliary cell in the configuration, that keeps such a log)
 
 ### Example
 
