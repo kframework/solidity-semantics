@@ -28,22 +28,22 @@ PROOF_TESTS=$(wildcard $(TESTDIR)/*-spec.k)
 
 CHECK=| diff -
 
-.PHONY: kompile krun all clean update-results proofs
+.PHONY: kompile tests all clean update-results proofs
 
 # run all tests
-all: kompile krun proofs
+all: kompile tests proofs
 
 # run only kompile
 kompile: $(DEFDIR)/$(DEF)-kompiled/timestamp
 
 $(DEFDIR)/%-kompiled/timestamp: %.k
 	$(KOMPILE) $(KOMPILE_FLAGS) $(DEBUG) $< -d $(DEFDIR)
-krun: $(TESTS)
+tests: $(TESTS)
 
 proofs: $(PROOF_TESTS)
 
 # run all tests and regenerate output files
-update-results: krun proofs
+update-results: tests proofs
 update-results: CHECK=>
 
 # run a single test. older versions of make run pattern rules in order, so
@@ -51,9 +51,9 @@ update-results: CHECK=>
 # specified in the makefile prior to including ktest.mak.
 %.$(EXT): kompile
 ifeq ($(TESTDIR),$(RESULTDIR))
-	cat $@.in 2>/dev/null | $(KRUN) $@ $(KRUN_FLAGS) $(DEBUG) -d $(DEFDIR) $(CHECK) $@.out
+	-cat $@.in 2>/dev/null | $(KRUN) $@ $(KRUN_FLAGS) $(DEBUG) -d $(DEFDIR) $(CHECK) $@.out
 else
-	cat $(RESULTDIR)/$(notdir $@).in 2>/dev/null | $(KRUN) $@ $(KRUN_FLAGS) $(DEBUG) -d $(DEFDIR) $(CHECK) $(RESULTDIR)/$(notdir $@).out
+	-cat $(RESULTDIR)/$(notdir $@).in 2>/dev/null | $(KRUN) $@ $(KRUN_FLAGS) $(DEBUG) -d $(DEFDIR) $(CHECK) $(RESULTDIR)/$(notdir $@).out
 endif
 
 %-spec.k: kompile

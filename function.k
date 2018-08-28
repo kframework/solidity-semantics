@@ -423,9 +423,10 @@ rule
     createTransaction(L ListItem(-1)) => . 
     requires L =/=K .List
 
-// rule 
-//     <k> logValue(V:Int); => . ... </k>
-//     <outputLog> (.List => ListItem(V)) ... </outputLog>
+// TODO: move in correct place
+rule 
+    <k> logValue(V:Int); => . ... </k>
+    <outputLog> ... .List => ListItem(V) </outputLog>
 
 rule 
     <k> returnContext(C:Int) => E ... </k>
