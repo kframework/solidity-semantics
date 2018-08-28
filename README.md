@@ -27,7 +27,15 @@ This will run all test cases in the `tests` subfolders.
 For example:
 
 ```
-make tests/CompilerTests/for_loop_empty.sol.in
+make tests/CompilerTests/for_loop_empty.sol
+```
+
+### Build and run tests
+
+Simply...
+
+```
+make
 ```
 
 ### Run an arbitrary Solidity program 
