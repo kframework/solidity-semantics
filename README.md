@@ -17,7 +17,7 @@ make kompile
 ### Run all tests
 
 ```
-make krun
+make tests
 ```
 
 This will run all test cases in the `tests` subfolders. 
