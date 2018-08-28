@@ -412,7 +412,7 @@ rule
     <k> createTransaction(ListItem(-1)) => . ... </k>
     <newStack> .List </newStack>
     <cnttran> I:Int => I +Int 1 </cnttran>
-   // <tranComputation> (.Map => I |-> "functioncall" ) ... </tranComputation>  
+    <tranComputation> (.Map => I |-> "functioncall" ) ... </tranComputation>  
 
 rule 
     <k> createTransaction(ListItem(-1)) => . ... </k> 

@@ -91,8 +91,6 @@ syntax Expression ::= Bool | Int | String | Id |Value |ElementaryTypeName
                     | BinaryConvert(Expression,Expression) [strict]
                     | Max(Int,Int)
                     | Min(Int,Int)
-                    
-
                                          
 syntax BuiltinParam ::= "msg"	  		   [prefer]
                       | "msg.sender"   [prefer]
@@ -314,7 +312,6 @@ syntax Statement ::= IfStatement
                    | ForStatement 
                    | Block 
                    | OtherStatements 
-                   
 
 syntax OtherStatements ::= DoWhileStatement 
                          | "continue" ";"
@@ -326,7 +323,7 @@ syntax OtherStatements ::= DoWhileStatement
                          | "require" "(" Expression ")" ";" 
                          | "_;" // Why not "_" ";"? Is this needed anyways?
                          | FunExe(Statements)
-                         //| FunctionCall ";" [strict] // TODO: should prolly not be here (handle as Expression Statement instead)
+                         //| FunctionCall ";" [strict] // TODO: should probably not be here (handle as Expression Statement instead)
                          | ExeWhile(Statements)
                          | InitStmts(SimpleStatements) 
                          | EndLoop(Statements)
@@ -334,7 +331,6 @@ syntax OtherStatements ::= DoWhileStatement
                          | ExeCounters(SimpleStatements)
                          // TODO: move to correct place (if needed)
                          | "logValue" "(" Expression ")" ";" [strict]      
-                         
                                                                 
 //syntax StateVariableDeclarations ::= List{StateVariableDeclaration,"" }
 //  syntax FunctionDefinitions ::= List{FunctionDefinition,"" }
@@ -405,7 +401,6 @@ syntax SolidityItem ::=  pcsContractParts(Id,ContractParts)
                       | writeToAddress(Int,Expression,Id)
                       | writeIndexToAddress(Int,Expression,Int)
                       | readIndexAddress(Int,Int)
-                      
          
 syntax MemOp ::= allocate(Expression,TypeName,Id,Expression,Expression)
                | read(Expression)

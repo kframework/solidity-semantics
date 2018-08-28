@@ -2,7 +2,8 @@
 
 See https://github.com/runtimeverification/solidity/blob/sol2iele/test/libsolidity/SolidityEndToEndTest.cpp (or the tests, in our `test` folder, which are taken from there)
 
-Here are some samles of the kind of checks they do. We should achieve something similar...
+Here are some samles of the kind of checks they do (indexed by a representative test name from the compiler's suite). 
+We should achieve something similar...
 
 * transaction_status
 
