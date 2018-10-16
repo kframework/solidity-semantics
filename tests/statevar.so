@@ -1,0 +1,11 @@
+
+contract A {
+    int a ;
+    
+    int public b = 12 ;
+    function constructor(int p) returns () {
+       a = p;
+    }
+}
+
+#execute(new A(23))
