@@ -7,17 +7,14 @@
    make
 
 
-2. run the test case in the folder tests, for example running the test case t1.so in the folder
-   tests/texp/
+2. run the test case in the folder tests, for example running the test case t1.so in the folder "tests"
 
-   krun tests/texp/t1.so
+   krun tests/t1.so
 
 
 3. If the test case is passed then the cell <mode/> in the configuation is success else
    the cell <k/> is stuck at some unfinished term.
 
-
-4. now only the test cases in tests/texp/ are available
 
 
 
