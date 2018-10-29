@@ -45,12 +45,12 @@ rule [Read-State-Variables]:
     </account>
 
 rule [Write-Local-Variables]:
-    <k> #write(X:Id,I:Value) => 1 ...</k>
+    <k> #write(X:Id,I:Value) => #end_Exp ...</k>
     <env> ... X |-> #storedVar(N:Int, _:TypeName, #mem) ...</env>
     <localMem> ... ((N |-> _:Value) => (N |-> I)) ...</localMem>
 
 rule [Write-State-Variables]:
-    <k> #write(X:Id,I:Value) => 1 ...</k>
+    <k> #write(X:Id,I:Value) => #end_Exp ...</k>
     <env> ... X |-> #storedVar(N:Int, _:TypeName, #storage) ...</env>
     <currentAccount> #account(C,_) </currentAccount>
     <account>

@@ -204,6 +204,7 @@ syntax ContractInstanceSig
 
 syntax Value
        ::= "#undef_Value"
+         | "#end_Exp"
 
 syntax VarInfo
        ::= #varInfo(Id, Expression, TypeName, MemFlag) [strict(2)]

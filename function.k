@@ -225,21 +225,21 @@ rule [External-Call-Return]:
      <callDepth> Depth => Depth -Int 1 </callDepth>
 
 rule [ReturnValue-In-ExternalCall]:
-     <k> return V:Value  => 1 ... </k>
+     <k> return V:Value  => #end_Exp ... </k>
      <localCalls> .List </localCalls>
      <callStack> ListItem(#state(C, Rho, #return(_:Bool => true, _:Value => V))) ... </callStack>
 
 rule [ReturnValue-In-LocalCall]:
-     <k> return V:Value  => 1 ... </k>
+     <k> return V:Value  => #end_Exp ... </k>
      <localCalls> ListItem(#state(Rho,#return(_:Bool => true, _:Value => V))) ... </localCalls>
 
 rule [Return-In-ExternalCall]:
-     <k> return  => 1 ... </k>
+     <k> return  => #end_Exp ... </k>
      <localCalls> .List </localCalls>
      <callStack> ListItem(#state(C, Rho, #return(_:Bool => true, _:Value))) ... </callStack>
 
 rule [Return-In-LocalCall]:
-     <k> return  => 1 ... </k>
+     <k> return  => #end_Exp ... </k>
      <localCalls> ListItem(#state(Rho,#return(_:Bool => true, _:Value))) ... </localCalls>
 
 
