@@ -53,11 +53,11 @@ rule
      </Contract>
 
 rule [VariableDeclaration]:
-    <k> T:TypeName .StorageLocations X:Id => #allocate(C, #varInfo(X:Id, #undef_Value,T:TypeName, #mem)) ~> 1 ...</k>
+    <k> T:TypeName S:StorageLocations X:Id => #allocate(C, #varInfo(X:Id, #undef_Value,T:TypeName, #mem)) ~> 1 ...</k>
     <currentAccount> #account(C,_) </currentAccount>
 
 rule
-    <k> T:TypeName .StorageLocations X:Id = E => #allocate(C, #varInfo(X:Id, E,T:TypeName, #mem)) ~> 1 ...</k>
+    <k> T:TypeName S:StorageLocations X:Id = E => #allocate(C, #varInfo(X:Id, E,T:TypeName, #mem)) ~> 1 ...</k>
     <currentAccount> #account(C,_) </currentAccount>
 
 syntax SolidityItem
