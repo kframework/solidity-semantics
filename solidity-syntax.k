@@ -131,8 +131,8 @@ syntax Statements ::= List{Statement, ""}   [klabel(#statements)]
 
 syntax Statement ::= IfStatement 
                    | WhileStatement 
-                   | SimpleStatement ";" [strict,klabel(#simpleStmt)]
                    | Block 
+                   | SimpleStatement ";" [strict,klabel(#simpleStmt)]
 
 syntax SimpleStatement ::= FunctionCall | Assignment | Value | VariableDefinition | Return | NewExpression
 
@@ -221,5 +221,8 @@ syntax MemFlag
 
 syntax Exec
        ::= "#execute"
+
+syntax SolidityItem 
+       ::= #exeStmt(Statement)
 
 endmodule

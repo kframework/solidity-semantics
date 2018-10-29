@@ -121,7 +121,6 @@ rule
 
 syntax SolidityItem 
        ::= #CallBody(Statements)  
-         | #exeStmt(Statement)
          | #Call(Id,Values)
          | #InitParams(FParameters, Values)
          | #InitParam(FParameter, Value)
@@ -195,20 +194,20 @@ rule
      <k> #CallBody(.Statements) => . ...</k>
 
 rule
-    <k> #exeStmt(S) => S ...</k>
+    <k> #exeStmt(S:SimpleStatement;) => S; ...</k>
     <localCalls> ListItem(#state(_:Map,#return(false,_:Value))) ... </localCalls>
 
 rule
-     <k> #exeStmt(S) => . ...</k>
+     <k> #exeStmt(S:SimpleStatement;) => . ...</k>
      <localCalls> ListItem(#state(_:Map,#return(true,_:Value))) ... </localCalls>
 
 rule
-     <k> #exeStmt(S) => S ...</k>
+     <k> #exeStmt(S:SimpleStatement;) => S; ...</k>
      <localCalls> .List </localCalls>
      <callStack> ListItem(#state(#account(_:Int,_:Id), _:Map, #return(false,_:Value))) ... </callStack>
 
 rule
-     <k> #exeStmt(S) => . ...</k>
+     <k> #exeStmt(S:SimpleStatement;) => . ...</k>
      <localCalls> .List </localCalls>
      <callStack> ListItem(#state(#account(_:Int,_:Id), _:Map, #return(true,_:Value))) ... </callStack>
 
