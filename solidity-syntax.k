@@ -24,14 +24,19 @@ syntax ContractPart ::= StateVariableDeclaration
 
 syntax TypeName ::= ElementaryTypeName
                   | UserDefinedTypeName
+                  | ArrayTypeName
 
 syntax UserDefinedTypeName ::= Id
+
 
 syntax ElementaryTypeName ::= AddressType | AddressPayableType | "string" | "var" | "bool" | SolidityInt | SolidityUint
 
 syntax AddressPayableType ::= "address payable" [klabel(#address-payable)]
 
 syntax AddressType ::= "address" [klabel(#address)]
+
+syntax ArrayTypeName ::= TypeName "[" Expression "]" [strict(2)]
+                       | TypeName "[" "]"
 
 
 syntax SolidityInt ::= "int"
@@ -195,6 +200,7 @@ syntax NewExpression ::= "new" Id "(" ExpressionList ")"
 
 syntax Expression ::= Id | Value
                 | NewExpression
+                | IndexAccess
                 | FunctionCall
                 | MemberAccess
                 > left:
@@ -218,6 +224,9 @@ syntax Identifiers ::= List{Id, ","}        [klabel(#identifiers)]
 
 syntax MemberAccess ::= Expression "." Id        [klabel(#memberAccess), strict(1)]
 
+syntax IndexAccess ::= Expression "[" Expression "]"        [strict(2), klabel(#indexAccess)]
+                     | Expression "[" "]"
+
 syntax AccountId
        ::=  Id | "#Testing-Engine#"
 
@@ -233,8 +242,10 @@ syntax VarInfo
          | #storedVar(Int, TypeName, MemFlag)
 
 syntax MemOperation
-        ::= #read(Id)
-          | #write(Id, Expression) [strict(2)]
+        ::= #read(Expression)
+          | #readAddress(Int, MemFlag)
+          | #write(Expression, Expression) [strict(2)]
+          | #writeAddress(Int, Expression, MemFlag) [strict(2)]
           | #allocate(Int, AccountId, VarInfo)
 
 syntax MemFlag
@@ -244,7 +255,7 @@ syntax MemFlag
 syntax Exec
        ::= "#execute"
 
-syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode
+syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode | #allocateArray(MemOperation, Int, Int)
 
 syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#" | "#transfer-failed#"
 

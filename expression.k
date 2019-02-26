@@ -10,7 +10,7 @@ imports SOLIDITY-SYNTAX
 imports CONFIGURATION
 
 rule [Allocate-State-Variables]:
-    <k> #allocate(N, CN, #varInfo(X:Id,E:Value,T:TypeName, #storage)) => . ...</k>
+    <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName,  #storage)) => . ...</k>
     <account>
         <acctID> N </acctID>
         <contractName> CN </contractName>
@@ -20,10 +20,30 @@ rule [Allocate-State-Variables]:
     </account>
 
 rule [Allocate-Local-Variables]:
-    <k> #allocate(C, CN, #varInfo(X:Id, E:Value, T:TypeName, #mem)) => . ...</k>
+    <k> #allocate(C, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName, #mem)) => . ...</k>
     <env> ENV:Map => ENV[X <- #storedVar(!N:Int, T, #mem)] </env>
     <currentAccount> #account(C, CN) </currentAccount>
     <localMem> MEM:Map => MEM[!N <- E] </localMem>
+
+rule [Allocate-Array]:
+    <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName[Len:Int],  L)) => #allocateArray(#allocate(N, CN, #varInfo(X, E, T, L)), Len, 0) ...</k>
+
+rule
+    <k> #allocateArray(A, Len, N) => A ~> #allocateArray(A, Len, N +Int 1) ...</k>
+    requires N <Int Len
+
+rule
+    <k> #allocateArray(#allocate(N, CN, #varInfo(X, E, T, #mem)), Len, Len) => . ...</k>
+    <env> ... X |-> #storedVar(A => A -Int Len +Int 1, T => T[Len], #mem) ...</env>
+
+rule
+    <k> #allocateArray(#allocate(N, CN, #varInfo(X, E, T, #storage)), Len, Len) => . ...</k>
+    <account>
+        <acctID> N </acctID>
+        <contractName> CN </contractName>
+        <acctEnv> ... X |-> #storedVar(A => A -Int Len +Int 1, T => T[Len], #storage) ... </acctEnv>
+        ...
+    </account>
 
 rule
     <k> X:Id => #read(X) ...</k>
@@ -37,14 +57,26 @@ rule [Keyword-This]:
 rule
     <k> X:Id = I:Value => #write(X,I) ...</k>
 
+rule
+    <k> X:IndexAccess => #read(X) ...</k>
+
+rule
+    <k> X:IndexAccess = I:Value => #write(X,I) ...</k>
+
+rule [Read-ElementaryType]:
+    <k> #read(X:Id) => #readAddress(N, L) ...</k>
+    <env> ... X |-> #storedVar(N:Int, _:ElementaryTypeName, L) ...</env>
+
+rule [Read-ArrayType]:
+    <k> #read(X:Id[Index:Int]) => #readAddress(N +Int Index, L) ...</k>
+    <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, L) ...</env>
+
 rule [Read-Local-Variables]:
-    <k> #read(X:Id) => I ...</k>
-    <env> ... X |-> #storedVar(N:Int, _:TypeName, #mem) ...</env>
+    <k> #readAddress(N, #mem) => I ...</k>
     <localMem> ... N |-> I:Value ...</localMem>
 
 rule [Read-State-Variables]:
-    <k> #read(X:Id) => I ...</k>
-    <env> ... X |-> #storedVar(N:Int, _:TypeName, #storage) ...</env>
+    <k> #readAddress(N, #storage) => I ...</k>
     <currentAccount> #account(C, CN) </currentAccount>
     <account>
         <acctID> C </acctID>
@@ -53,14 +85,20 @@ rule [Read-State-Variables]:
         ...
     </account>
 
+rule [Write-ElementaryType]:
+    <k> #write(X:Id,I:Value) => #writeAddress(N, I, L) ...</k>
+    <env> ... X |-> #storedVar(N:Int, _:ElementaryTypeName, L) ...</env>
+
+rule [Write-ArrayType]:
+    <k> #write(X:Id[Index:Int],I:Value) => #writeAddress(N +Int Index, I, L) ...</k>
+    <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, L) ...</env>
+
 rule [Write-Local-Variables]:
-    <k> #write(X:Id,I:Value) => #end_Exp ...</k>
-    <env> ... X |-> #storedVar(N:Int, _:TypeName, #mem) ...</env>
+    <k> #writeAddress(N, I, #mem) => #end_Exp ...</k>
     <localMem> ... ((N |-> _:Value) => (N |-> I)) ...</localMem>
 
 rule [Write-State-Variables]:
-    <k> #write(X:Id,I:Value) => #end_Exp ...</k>
-    <env> ... X |-> #storedVar(N:Int, _:TypeName, #storage) ...</env>
+    <k> #writeAddress(N, I, #storage) => #end_Exp ...</k>
     <currentAccount> #account(C, CN) </currentAccount>
     <account>
         <acctID> C </acctID>

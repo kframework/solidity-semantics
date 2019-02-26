@@ -101,6 +101,7 @@ rule
                 <callStack>       _ => .List                          </callStack>
                 <interimStates>   _ => .List                          </interimStates>
                 <touchedAccounts> _ => .K                             </touchedAccounts>
+
                 <currentAccount>  _ => #account(0, #Testing-Engine#)  </currentAccount>
                 <result>          _ => #undef_Value                   </result>
                 <mode>            _ => .K                             </mode>

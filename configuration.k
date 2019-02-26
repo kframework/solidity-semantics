@@ -28,6 +28,7 @@ configuration
                 <callStack>       .List                          </callStack>
                 <interimStates>   .List                          </interimStates>
                 <touchedAccounts> .K                             </touchedAccounts>
+
                 <currentAccount>  #account(0, #Testing-Engine#)  </currentAccount>
                 <result>          #undef_Value                   </result>
                 <mode>            .K                             </mode>
