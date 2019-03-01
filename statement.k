@@ -44,14 +44,17 @@ rule
     <k> #exeStmt(S:SimpleStatement;) => S; ...</k>
     <callStack> .List </callStack>
 
+syntax ContractCellMap
+syntax Map ::= ContractCellMap
+
 rule [Address-Conversion]:
     <k> #localFunctionCall(FN:Id, ARGS:Values) => ARGS ... </k>
-    <contracts> CTS:Bag </contracts>
+    <contracts> CTS </contracts>
     requires FN in_keys(CTS)
 
 rule
     <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>
-    <contracts> CTS:Bag </contracts>
+    <contracts> CTS </contracts>
     requires notBool (FN in_keys(CTS))
 
 rule [While]:
