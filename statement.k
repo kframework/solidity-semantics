@@ -46,11 +46,8 @@ rule
 
 rule [Address-Conversion]:
     <k> #localFunctionCall(FN:Id, ARGS:Values) => ARGS ... </k>
-    <Contract>
-        <cname> FN </cname>
-        ...
-    </Contract>
-    when
+    <contracts> CTS:Bag </contracts>
+    requires FN in_keys(CTS)
 
 rule
     <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>
