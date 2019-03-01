@@ -47,10 +47,14 @@ rule
 syntax ContractCellMap
 syntax Map ::= ContractCellMap
 
+
 rule [Address-Conversion]:
-    <k> #localFunctionCall(FN:Id, ARGS:Values) => ARGS ... </k>
-    <contracts> CTS </contracts>
-    requires FN in_keys(CTS)
+    <k> #localFunctionCall(FN:Id, V:Value, .Values) => V ... </k>
+    <Contract>
+        <cname> FN </cname>
+        ...
+    </Contract>
+
 
 rule
     <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>
