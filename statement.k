@@ -44,8 +44,18 @@ rule
     <k> #exeStmt(S:SimpleStatement;) => S; ...</k>
     <callStack> .List </callStack>
 
+rule [Address-Conversion]:
+    <k> #localFunctionCall(FN:Id, ARGS:Values) => ARGS ... </k>
+    <Contract>
+        <cname> FN </cname>
+        ...
+    </Contract>
+    when
+
 rule
-    <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>     [structural]
+    <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>
+    <contracts> CTS:Bag </contracts>
+    requires notBool (FN in_keys(CTS))
 
 rule [While]:
     <k> while (E:Expression) S:Statement => if (E) { S #loop_mark while (E) S } ... </k>        [structural]
