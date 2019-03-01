@@ -23,6 +23,9 @@ syntax ContractPart ::= StateVariableDeclaration
 
 
 syntax TypeName ::= ElementaryTypeName
+                  | UserDefinedTypeName
+
+syntax UserDefinedTypeName ::= Id
 
 syntax ElementaryTypeName ::= "address" | "string" | "var" | "bool" | SolidityInt | SolidityUint
 
