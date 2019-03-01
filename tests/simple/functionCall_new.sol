@@ -25,7 +25,7 @@ contract C {
 	"exec" : {
 	    "code" : #solidity(
             address addr = new C();
-            Test t1 = C(addr);
+            C t1 = C(addr);
             int sum = t1.f(2,1);
 
             address addr2 = new C();
