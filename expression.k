@@ -27,6 +27,12 @@ rule [Allocate-Local-Variables]:
 
 rule
     <k> X:Id => #read(X) ...</k>
+    requires notBool (Id2String(X) ==String "this")
+
+rule [Keywork-This]:
+    <k> THIS:Id => C ... </k>
+    <currentAccount> #account(C, CN) </currentAccount>
+    requires Id2String(THIS) ==String "this"
 
 rule
     <k> X:Id = I:Value => #write(X,I) ...</k>
@@ -71,6 +77,7 @@ rule [Address-Balance]:
         ...
     </account>
     requires Id2String(N) ==String "balance"
+
 
 rule I1:Int + I2:Int => I1 +Int I2
 rule I1:Int * I2:Int => I1 *Int I2

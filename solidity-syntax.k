@@ -191,6 +191,7 @@ syntax NewExpression ::= "new" Id "(" ExpressionList ")"
 syntax Expression ::= Id | Value
                 | NewExpression
                 | FunctionCall
+                | MemberAccess
                 > left:
                   Expression "*" Expression            [klabel(#multexp),strict,left]
                 | Expression "/" Expression            [klabel(#divtexp),strict,left]
@@ -202,7 +203,6 @@ syntax Expression ::= Id | Value
                 | Expression "<=" Expression            [klabel(#leq),seqstrict,left]
                 | Expression ">" Expression            [klabel(#great),seqstrict,left]
                 | Expression ">=" Expression            [klabel(#geq),seqstrict,left]
-                | MemberAccess
 
 syntax IfStatement ::= "if" "(" Expression ")" Statement "else" Statement [strict(1)]
                      | "if" "(" Expression ")" Statement [strict(1)]
