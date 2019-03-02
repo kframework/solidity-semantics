@@ -29,12 +29,13 @@ contract C {
             int sum = t1.f(2,1);
 
             address addr2 = new C();
-            int sum2 = functionCall(addr2; f; 2,1);
+            C t2 = C(addr2);
+            int sum2 = t2.f(2,1);
         )
 	},
 	"post" : {
 	    "mem" :  #exists("sum",3),
-        "mem" :  #exists("sum2",4)
+        "mem" :  #exists("sum2",3)
 	}
    }
 }

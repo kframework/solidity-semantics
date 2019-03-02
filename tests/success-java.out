@@ -24,7 +24,7 @@
           .
         </touchedAccounts>
         <currentAccount>
-          #account ( -1 , #Testing-Engine# )
+          #account ( 0 , #Testing-Engine# )
         </currentAccount>
         <result>
           .

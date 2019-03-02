@@ -210,7 +210,7 @@ syntax WhileStatement ::= "while" "(" Expression ")" Statement
 
 syntax Identifiers ::= List{Id, ","}        [klabel(#identifiers)]
 
-syntax MemberAccess ::= Expression "." Id        [klabel(#memberAccess)]
+syntax MemberAccess ::= Expression "." Id        [klabel(#memberAccess), strict(1)]
 
 syntax AccountId
        ::=  Id | "#Testing-Engine#"
