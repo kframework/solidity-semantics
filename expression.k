@@ -57,6 +57,16 @@ rule [Write-State-Variables]:
         ...
     </account>
 
+
+rule [Address-Balance]:
+    <k> #memberAccess(Base:Int, N:Id) => B ... </k>
+    <account>
+        <acctID> Base </acctID>
+        <balance> B </balance>
+        ...
+    </account>
+    requires Id2String(N) ==String "balance"
+
 rule <k> I1:Int +  I2:Int => I1  +Int I2 ... </k>
 rule <k> I1:Int *  I2:Int => I1  *Int I2 ... </k>
 rule <k> I1:Int /  I2:Int => I1  /Int I2 ... </k>
