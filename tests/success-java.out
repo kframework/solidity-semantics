@@ -27,7 +27,7 @@
           #account ( 0 , #Testing-Engine# )
         </currentAccount>
         <result>
-          .
+          #undef_Value
         </result>
         <mode>
           .
