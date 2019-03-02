@@ -29,7 +29,7 @@ rule
     <k> X:Id => #read(X) ...</k>
     requires notBool (Id2String(X) ==String "this")
 
-rule [Keywork-This]:
+rule [Keyword-This]:
     <k> THIS:Id => C ... </k>
     <currentAccount> #account(C, CN) </currentAccount>
     requires Id2String(THIS) ==String "this"
