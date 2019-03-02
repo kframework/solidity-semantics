@@ -54,12 +54,21 @@ rule [Address-Conversion]:
         <cname> FN </cname>
         ...
     </Contract>
+    //<contracts> CTS </contracts>
+    //requires (FN in_keys(CTS))
 
-
-rule
+rule [Syntactic-Sugar-Internal-Call]:
     <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>
-    <contracts> CTS </contracts>
-    requires notBool (FN in_keys(CTS))
+    //<contracts> CTS </contracts>
+    //requires notBool (FN in_keys(CTS))
+
+rule [Syntactic-Sugar-External-Call-Decompose]:
+    <k> #externalFunctionCall(MemAcs:MemberAccess, ARGS:Values) => MemAcs ~> ARGS ... </k>
+
+
+rule [Syntactic-Sugar-External-Call-Compose]:
+    <k> #memberAccess(Base:Expression, FN:Id) ~> ARGS:Values => functionCall(Base; FN; ARGS) ... </k>
+
 
 rule [While]:
     <k> while (E:Expression) S:Statement => if (E) { S #loop_mark while (E) S } ... </k>        [structural]

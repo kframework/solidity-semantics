@@ -28,7 +28,7 @@ configuration
                 <callStack>       .List                          </callStack>
                 <interimStates>   .List                          </interimStates>
                 <touchedAccounts> .K                             </touchedAccounts>
-                <currentAccount>  #account(-1, #Testing-Engine#) </currentAccount>
+                <currentAccount>  #account(0, #Testing-Engine#) </currentAccount>
                 <result>          .K                             </result>
                 <mode>            .K                             </mode>
 

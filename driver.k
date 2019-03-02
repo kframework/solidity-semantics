@@ -8,7 +8,31 @@ import SOLIDITY
 syntax START
        ::= ContractDefinitions JSON
 
-rule Cs:ContractDefinitions J:JSON => Cs ~> J ~> #clearContracts
+rule Cs:ContractDefinitions J:JSON => #initializeTestEngine ~> Cs ~> J ~> #clearContracts
+
+// This rule is used to deploy the #Testing-Engine# constract (with initial balance 10000)
+// Because we may need to transfer money to contracts to be tested
+rule [Initialize-Test-Engine]:
+    <k> #initializeTestEngine => . ... </k>
+    <activeAccounts> AA:Set (.Set => SetItem(#account(size(AA), #Testing-Engine#))) </activeAccounts>
+    <accounts>
+    ...
+    (.Bag =>
+        <account>
+            <acctID> size(AA) </acctID>
+            <contractName> #Testing-Engine# </contractName>
+            <balance> 10000 </balance>
+            <acctEnv> .Map </acctEnv>
+            <code>
+                <associatedContract> .K </associatedContract>
+                <availableContracts> .K </availableContracts>
+            </code>
+            <acctStorage> .Map </acctStorage>
+            <nonce> 0 </nonce>
+            ...
+        </account>
+    )
+    </accounts>
 
 syntax JSONKey
        ::= String | Int
@@ -40,6 +64,7 @@ syntax SolidityCommand
          | "#failure" String
          | "#clear"
          | "#clearContracts"
+         | "#initializeTestEngine"
 
 syntax SolidityCommand
        ::= "#load" JSON
@@ -95,7 +120,7 @@ rule
                 <callStack>       _ => .List                          </callStack>
                 <interimStates>   _ => .List                          </interimStates>
                 <touchedAccounts> _ => .K                             </touchedAccounts>
-                <currentAccount>  _ => #account(-1, #Testing-Engine#) </currentAccount>
+                <currentAccount>  _ => #account(0, #Testing-Engine#) </currentAccount>
                 <result>          _ => .K                             </result>
                 <mode>            _ => .K                             </mode>
 
