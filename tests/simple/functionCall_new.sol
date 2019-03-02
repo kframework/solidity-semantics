@@ -25,10 +25,12 @@ contract C {
 	"exec" : {
 	    "code" : #solidity(
             address addr = new C();
+            addr.transfer(100);
             C t1 = C(addr);
             int sum = t1.f(2,1);
 
             address addr2 = new C();
+            addr2.transfer(200);
             C t2 = C(addr2);
             int sum2 = t2.f(2,1);
         )
