@@ -48,15 +48,41 @@ syntax ContractCellMap
 syntax Map ::= ContractCellMap
 
 
+//**************************************************************************//
+// I was planing to have the following rule for address conversion.
+// However, the behavior of the in_keys() funciton is not what I expected.
+// Thus, I have another work-around, which works, but may not be perfect.
+// Maybe someone can help me to check on this?
+
+/*
+rule [Address-Conversion]:
+    <k> #localFunctionCall(FN:Id, V:Value, .Values) => V ... </k>
+    <contracts> CTS </contracts>
+    requires (FN in_keys(CTS))
+*/
+
 rule [Address-Conversion]:
     <k> #localFunctionCall(FN:Id, V:Value, .Values) => V ... </k>
     <Contract>
         <cname> FN </cname>
         ...
     </Contract>
-    //<contracts> CTS </contracts>
-    //requires (FN in_keys(CTS))
 
+//******************************************************************/
+
+
+//**************************************************************************//
+// I was planing to have the following rule for Syntactic-Sugar-Internal-Call.
+// However, the behavior of the in_keys() funciton is not what I expected.
+// Thus, I have another work-around, which works, but may not be perfect.
+// Maybe someone can help me to check on this?
+
+/*
+rule [Syntactic-Sugar-Internal-Call]:
+    <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>
+    <contracts> CTS </contracts>
+    requires notBool (FN in keys(CTS))
+*/
 
 rule [Syntactic-Sugar-Internal-Call]:
     <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>
@@ -69,13 +95,8 @@ rule [Syntactic-Sugar-Internal-Call]:
          </Function>
          ...
      </Contract>
+//******************************************************************/
 
-/*
-rule [Syntactic-Sugar-Internal-Call]:
-    <k> #localFunctionCall(FN:Id, ARGS:Values) => functionCall(FN; ARGS) ... </k>
-    <contracts> CTS </contracts>
-    requires notBool (FN in keys(CTS))
-*/
 
 rule [Syntactic-Sugar-External-Call-Decompose]:
     <k> #externalFunctionCall(MemAcs:MemberAccess, ARGS:Values) => MemAcs ~> ARGS ... </k>
