@@ -53,7 +53,7 @@ contract Test {
         "code" : #solidity( int value = functionCall(new Test(); arrayRead; 10);)
     },
     "post" : {
-        "mem" :  #exists("value", 0)
+        "mem" :  #exists("value", 1)
     }
 }
 
