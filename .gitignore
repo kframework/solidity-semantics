@@ -3,3 +3,5 @@ driver-kompiled
 
 /.build/*
 !/.build/k
+
+tests/simple/example\.sol~
