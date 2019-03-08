@@ -224,6 +224,16 @@ rule <k> #run TESTID : { "exec" : EXEC:JSON , "post" : POST:JSON , "pre" : PRE:J
      ...
      </k>
 
+rule <k> #run TESTID : { "exec" : EXEC:JSON , "post" : POST:JSON , .JSONList }
+      => #initializeTestEngine
+      ~> #load  "exec" : EXEC
+      ~> #execute
+      ~> #check "post" : POST
+      ~> #failure TESTID
+     ...
+     </k>
+
+
 rule <k> #load "exec" : {"code" : #solidity(EXEC:Statements), .JSONList} => . ... </k>
      <program> _ => EXEC </program>
 
