@@ -14,16 +14,18 @@ rule [Allocate-State-Variables]:
     <account>
         <acctID> N </acctID>
         <contractName> CN </contractName>
-        <acctEnv> CONTEXT:Map => CONTEXT[X <- #storedVar(!N:Int, T, #storage)] </acctEnv>
-        <acctStorage> STORAGE:Map => STORAGE[!N <- E] </acctStorage>
+        <acctEnv> CONTEXT:Map => CONTEXT[X <- #storedVar(Slot +Int 1, T, #storage)] </acctEnv>
+        <acctStorage> STORAGE:Map => STORAGE[Slot +Int 1 <- E] </acctStorage>
+        <acctSlots> Slot => Slot +Int 1 </acctSlots>
         ...
     </account>
 
 rule [Allocate-Local-Variables]:
     <k> #allocate(C, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName, #mem)) => . ...</k>
-    <env> ENV:Map => ENV[X <- #storedVar(!N:Int, T, #mem)] </env>
+    <env> ENV:Map => ENV[X <- #storedVar(Slot +Int 1, T, #mem)] </env>
     <currentAccount> #account(C, CN) </currentAccount>
-    <localMem> MEM:Map => MEM[!N <- E] </localMem>
+    <localMem> MEM:Map => MEM[Slot +Int 1 <- E] </localMem>
+    <memorySlots> Slot => Slot +Int 1 </memorySlots>
 
 rule [Allocate-Array]:
     <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName[Len:Int],  L)) => #allocateArray(#allocate(N, CN, #varInfo(X, E, T, L)), Len, 0) ...</k>
@@ -58,10 +60,10 @@ rule
     <k> X:Id = I:Value => #write(X,I) ...</k>
 
 rule
-    <k> X:IndexAccess => #read(X) ...</k>
+    <k> X:Id[Index:Int] => #read(X[Index]) ...</k>
 
 rule
-    <k> X:IndexAccess = I:Value => #write(X,I) ...</k>
+    <k> X:Id[Index:Int] = I:Value => #write(X[Index],I) ...</k>
 
 rule [Read-ElementaryType]:
     <k> #read(X:Id) => #readAddress(N, L) ...</k>

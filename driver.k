@@ -116,6 +116,7 @@ rule
                     <env>  _ => .Map </env>
                     <tenv> _ => .Map </tenv>
                     <localMem> _ => .Map </localMem>
+                    <memorySlots> _ => 0 </memorySlots>
 
                     <gas>         _ => 0:Int </gas>
                     <memoryUsed>  _ => 0:Int </memoryUsed>
