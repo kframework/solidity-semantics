@@ -323,6 +323,7 @@ rule <k> #check "post" : { K1 : V1:JSON , REST }
 rule <k> #check "post" : {"result" : #solidity(V:Value) } => . ... </k>
      <result> V </result>
 
+
 rule <k> #check "post" : { "mem" : { .JSONList} } => . ... </k>
 
 
@@ -333,8 +334,14 @@ rule <k> #check "post" : { "mem" : { MS, MSL } }
 
 
 rule <k> #check "post" : { ("mem" : #exists(S:String, V:Value)) } => . ... </k>
-     <env> ... String2Id(S) |-> #storedVar( I:Int , _ , _)... </env>
+     <env> ... String2Id(S) |-> #storedVar( I:Int , _ , _, _)... </env>
      <localMem> ... I |-> V ... </localMem>
+
+//rule <k> #check "post" : { "mem" : .MemStatusList } => . ... </k>
+//rule <k> #check "post" : { "mem" : MS MSL } => #check "post" : { "mem" : MS } ~> #check "post" : { "mem" : MSL } ... </k>
+//rule <k> #check "post" : { "mem" : #exists(S:String, V:Value) } => . ... </k>
+//     <env> ... String2Id(S) |-> #storedVar( I:Int , _ , _, _)... </env>
+//     <localMem> ... I |-> V ... </localMem>
 
 rule #check "post" : { (#Account(ADD:Id) : {M, Ms}) } =>
      	    #check "post" : {(#Account(ADD) : M)} ~> #check "post" : {#Account(ADD) : { Ms }}

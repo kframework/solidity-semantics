@@ -240,7 +240,7 @@ rule
      <k> #InitParams(.FParameters, .Values) => . ...</k>
 
 rule
-     <k> #InitParam(T:TypeName S:StorageLocations X:Id, V) => #allocate(C, CN, #varInfo(X:Id, V:Value, T:TypeName, #mem)) ...</k>
+     <k> #InitParam(T:TypeName S:StorageLocations X:Id, V) => #allocate(C, CN, #varInfo(X:Id, V:Value, T:TypeName, #mem, 1)) ...</k>
      <currentAccount> #account(C:Int,CN:AccountId) </currentAccount>
 
 rule

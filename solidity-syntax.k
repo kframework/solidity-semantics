@@ -238,16 +238,16 @@ syntax Value
          | "#end_Exp"
 
 syntax VarInfo
-       ::= #varInfo(Id, Expression, TypeName, MemFlag) [strict(2)]
-         | #storedVar(Int, TypeName, MemFlag)
+       ::= #varInfo(Id, Expression, TypeName, MemFlag, Int) [strict(2)]
+         | #storedVar(Int, TypeName, MemFlag, Int)
 
 syntax MemOperation
         ::= #read(Expression)
-          | #readAddress(Int, MemFlag)
+          | #readAddress(Expression, MemFlag) [strict(1)]
           | #write(Expression, Expression) [strict(2)]
-          | #writeAddress(Int, Expression, MemFlag) [strict(2)]
+          | #writeAddress(Expression, Expression, MemFlag) [strict(1,2)]
           | #allocate(Int, AccountId, VarInfo)
-
+ 
 syntax MemFlag
        ::= "#mem"
          | "#storage"
@@ -255,8 +255,10 @@ syntax MemFlag
 syntax Exec
        ::= "#execute"
 
-syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode | #allocateArray(MemOperation, Int, Int)
+syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode | #allocateArray(MemOperation, Int, Int) | #readArray(Expression, IndexAccess) | #writeArray(Expression, IndexAccess, Expression) 
 
 syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#" | "#transfer-failed#"
+
+syntax Expression ::= #getAddress(Int, Expression, Int, TypeName, Int)
 
 endmodule
