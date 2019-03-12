@@ -9,7 +9,7 @@ module EXPRESSION
 imports SOLIDITY-SYNTAX
 imports CONFIGURATION
 
-rule [Allocate-State-Variables]:
+rule [Allocate-Global-ElementaryType]:
     <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName,  #storage, L)) => . ...</k>
     <account>
         <acctID> N </acctID>
@@ -20,14 +20,14 @@ rule [Allocate-State-Variables]:
         ...
     </account>
 
-rule [Allocate-Local-Variables]:
+rule [Allocate-Local-ElementaryType]:
     <k> #allocate(C, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName, #mem, L)) => . ...</k>
     <env> ENV:Map => ENV[X <- #storedVar(Slot +Int 1, T, #mem, 1)] </env>
     <currentAccount> #account(C, CN) </currentAccount>
     <localMem> MEM:Map => MEM[Slot +Int 1 <- E] </localMem>
     <memorySlots> Slot => Slot +Int 1 </memorySlots>
 
-rule [Allocate-OneD-Array]:
+rule [Allocate-Array]:
     <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:TypeName[Len:Int], M, L)) => #allocateArray(#allocate(N, CN, #varInfo(X, E, T, M, L *Int Len)), Len, 0)  ...</k>
 
 rule
