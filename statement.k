@@ -47,7 +47,7 @@ rule
 syntax ContractCellMap
 syntax Map ::= ContractCellMap
 
-syntax Bool ::= KItem "in_keys" "(" ContractCellMap ")" [function, hook(MAP.in_keys)]
+syntax Bool ::= Id "in_contracts" "(" ContractCellMap ")" [function, hook(MAP.in_keys)]
 
 //**************************************************************************//
 // I was planing to have the following rule for address conversion.
@@ -59,7 +59,7 @@ syntax Bool ::= KItem "in_keys" "(" ContractCellMap ")" [function, hook(MAP.in_k
 rule [Address-Conversion]:
     <k> #localFunctionCall(FN:Id, (V:Value, .Values)) => V ... </k>
     <contracts> CTS </contracts>
-    requires (FN in_keys(CTS))
+    requires (FN in_contracts(CTS))
 */
 
 rule [Address-Conversion]:
