@@ -55,6 +55,7 @@ run_klab() {
         --state-log --state-log-path "$klab_dir/data" --state-log-id klab-statelog \
         --state-log-events OPEN,EXECINIT,SEARCHINIT,REACHINIT,REACHTARGET,REACHPROVED,NODE,RULE,SRULE,RULEATTEMPT,IMPLICATION,Z3QUERY,Z3RESULT,CLOSE \
         --output-flatten "_Map_ #And" \
+        --output-tokenize "#statements #exeStmt" \
         --no-alpha-renaming --restore-original-names --no-sort-collections \
         --output json \
         "$@" \
@@ -121,6 +122,6 @@ case "$run_command-$backend" in
 
        Note: <pgm> is a path to a file containing a Solidity program.
              <K args> are any arguments you want to pass to K when executing.
-             klab-run requires that the `klab/bin` is on your PATH.
+             klab-run requires that the 'klab/bin' is on your PATH.
 " ; exit ;;
 esac
