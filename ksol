@@ -123,13 +123,14 @@ case "$run_command-$backend" in
     klab-@(run|prove)-java ) run_klab "${run_command#klab-}" "$@" ;;
 
     *) echo "
-    usage: $0 (run|test) [--backend (ocaml|java|haskell)] <pgm>  <K args>*
-           $0 prove      [--backend (java|haskell)]       <spec> <K args>*
-           $0 klab-(run|prove)                            <spec> <K args>*
+    usage: $0 (run|test) [--backend (ocaml|java|haskell)] <pgm>      <K args>*
+           $0 prove      [--backend (java|haskell)]       <spec>     <K args>*
+           $0 klab-(run|prove)                            <spec/pgm> <K args>*
 
-       $0 run      : Run a single Solidity program
-       $0 test     : Run a single Solidity program like it's a test
-       $0 klab-run : Run a program and launch KLab on the execution graph
+       $0 run              : Run a single Solidity program
+       $0 prove            : Prove a single Solidity specification
+       $0 test             : Run a single Solidity program like it's a test
+       $0 klab-(run|prove) : Run a program and launch KLab on the execution graph
 
        Note: <pgm> is a path to a file containing a Solidity program.
              <K args> are any arguments you want to pass to K when executing.
