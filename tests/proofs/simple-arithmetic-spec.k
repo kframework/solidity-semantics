@@ -5,8 +5,8 @@ module SIMPLE-ARITHMETIC-SPEC
 
     rule <k> #multexp(X:Id, Y:Id) => 12 ... </k>
          <env>
-           X |-> 0
-           Y |-> 1
+           X |-> #storedVar(0, _, _)
+           Y |-> #storedVar(1, _, _)
          </env>
          <localMem>
            0 |-> 4
