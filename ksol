@@ -45,6 +45,16 @@ run_krun() {
     krun --directory "$backend_dir" "$run_file" "$@"
 }
 
+run_proof() {
+    local proof_file
+
+    proof_file="$1" ; shift
+    [[ -f "$proof_file" ]] || die "$proof_file does not exist"
+
+    export K_OPTS=-Xmx8G
+    kprove --directory "$backend_dir" --def-module SOLIDITY "$proof_file" "$@"
+}
+
 run_klab() {
     local run_mode run_file
 
@@ -107,9 +117,10 @@ backend_dir="$defn_dir/$backend"
 case "$run_command-$backend" in
 
     # Running
-    run-@(ocaml|java)  ) run_krun                        "$@" ;;
-    test-@(ocaml|java) ) run_test                        "$@" ;;
-    klab-run-java      ) run_klab "${run_command#klab-}" "$@" ;;
+    run-@(ocaml|java)      ) run_krun                        "$@" ;;
+    prove-java             ) run_proof                       "$@" ;;
+    test-@(ocaml|java)     ) run_test                        "$@" ;;
+    klab-@(run|prove)-java ) run_klab "${run_command#klab-}" "$@" ;;
 
     *) echo "
     usage: $0 (run|test) [--backend (ocaml|java|haskell)] <pgm>  <K args>*
