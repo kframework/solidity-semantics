@@ -57,14 +57,14 @@ rule [Write-State-Variables]:
         ...
     </account>
 
-rule I1:Int + I2:Int => I1 +Int I2
-rule I1:Int * I2:Int => I1 *Int I2
-rule I1:Int / I2:Int => I1 /Int I2
-rule I1:Int - I2:Int => I1 -Int I2
-rule I1:Int < I2:Int => I1 <Int I2
-rule I1:Int <= I2:Int => I1 <=Int I2
-rule I1:Int > I2:Int => I1 >Int I2
-rule I1:Int >= I2:Int => I1 >=Int I2
+rule <k> I1:Int +  I2:Int => I1  +Int I2 ... </k>
+rule <k> I1:Int *  I2:Int => I1  *Int I2 ... </k>
+rule <k> I1:Int /  I2:Int => I1  /Int I2 ... </k>
+rule <k> I1:Int -  I2:Int => I1  -Int I2 ... </k>
+rule <k> I1:Int <  I2:Int => I1  <Int I2 ... </k>
+rule <k> I1:Int <= I2:Int => I1 <=Int I2 ... </k>
+rule <k> I1:Int >  I2:Int => I1  >Int I2 ... </k>
+rule <k> I1:Int >= I2:Int => I1 >=Int I2 ... </k>
 
 
 endmodule
