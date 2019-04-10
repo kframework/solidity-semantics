@@ -7,7 +7,7 @@
 		   )
 	},
 	"post" : {
-	    "mem" :  #exists("s",false) #exists("a",3) #exists("b", 4)
+	    "mem" :  {#exists("s",false), #exists("a",3), #exists("b", 4)}
 	}
    }
 }
