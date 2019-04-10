@@ -4,6 +4,9 @@ pipeline {
       additionalBuildArgs '--build-arg USER_ID=$(id -u) --build-arg GROUP_ID=$(id -g)'
     }
   }
+  options {
+    ansiColor('xterm')
+  }
   stages {
     stage("Init title") {
       when { changeRequest() }
@@ -15,34 +18,28 @@ pipeline {
     }
     stage('Build') {
       steps {
-        ansiColor('xterm') {
-          sh '''
-            make deps -B
-            make build-java
-          '''
-        }
+        sh '''
+          make deps -B
+          make build-java
+        '''
       }
     }
     stage('Test Execution') {
       steps {
-        ansiColor('xterm') {
-          sh '''
-            export PATH=$HOME/.local/bin:$PATH
-            nprocs=6
-            make test-execution -j"$nprocs"
-          '''
-        }
+        sh '''
+          export PATH=$HOME/.local/bin:$PATH
+          nprocs=6
+          make test-execution -j"$nprocs"
+        '''
       }
     }
     stage('Test Proof') {
       steps {
-        ansiColor('xterm') {
-          sh '''
-            export PATH=$HOME/.local/bin:$PATH
-            nprocs=6
-            make test-proof -j"$nprocs"
-          '''
-        }
+        sh '''
+          export PATH=$HOME/.local/bin:$PATH
+          nprocs=6
+          make test-proof -j"$nprocs"
+        '''
       }
     }
   }
