@@ -3,7 +3,7 @@ requires "solidity.k"
 module SIMPLE-ARITHMETIC-SPEC
     imports SOLIDITY
 
-    rule <k> #multexp(X:Id, Y:Id) => 12 ... </k>
+    rule <k> X:Id * Y:Id => 12 ... </k>
          <env>
            X |-> #storedVar(0, _:TypeName, #mem)
            Y |-> #storedVar(1, _:TypeName, #mem)
