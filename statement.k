@@ -102,13 +102,23 @@ rule [Syntactic-Sugar-Internal-Call]:
 rule [Syntactic-Sugar-External-Call-Decompose]:
     <k> #externalFunctionCall(MemAcs:MemberAccess, ARGS:Values) => MemAcs ~> ARGS ... </k>
 
+rule [Send-Fund]:
+    <k> #memberAccess(Base:Id, FN:Id) => Base ~> "#FundSend#" ... </k>
+    <env> ... Base |-> #storedVar(_:Int, address:TypeName, _:MemFlag) ...</env>
+    requires (Id2String(FN) ==String "send")
+
+rule [Transfer-Fund]:
+    <k> #memberAccess(Base:Id, FN:Id) => Base ~> "#TransferFund#" ... </k>
+    <env> ... Base |-> #storedVar(_:Int, address:TypeName, _:MemFlag) ...</env>
+    requires (Id2String(FN) ==String "transfer")
+
 
 rule [Syntactic-Sugar-External-Call-Compose]:
     <k> #memberAccess(Base:Expression, FN:Id) ~> ARGS:Values => functionCall(Base; FN; ARGS) ... </k>
-    requires notBool (Id2String(FN) ==String "transfer")
+    requires notBool(Id2String(FN) ==String "send") andBool notBool(Id2String(FN) ==String "transfer")
 
-rule [Fund-Transfer-Successful]:
-    <k> #memberAccess(Base:Int, FN:Id) ~> V:Int, .Values => #end_Exp ... </k>
+rule [Transfer-Fund-Successful]:
+    <k> Base:Int ~> "#TransferFund#" ~> V:Int, .Values => #end_Exp ... </k>
     <currentAccount> #account(CID,CNAME) </currentAccount>
     <accounts>
         <account>
@@ -123,15 +133,33 @@ rule [Fund-Transfer-Successful]:
         </account>
         ...
     </accounts>
-    requires (Id2String(FN) ==String "transfer") andBool (B >=Int V)
-
+    requires B >=Int V
 
 // Do we need the following rule for insufficient balance transfer?
 
 syntax SolidityItem ::= "#InsufficientBalance"
 
-rule [Fund-Transfer-Failed]:
-    <k> #memberAccess(Base:Int, FN:Id) ~> V:Int, .Values => "#InsufficientBalance" ... </k>
+rule [Transfer-Fund-Failed]:
+    <k> Base:Int ~>  "#TransferFund#" ~> V:Int, .Values => "#InsufficientBalance" ... </k>
+    <currentAccount> #account(CID,CNAME) </currentAccount>
+    <accounts>
+        <account>
+            <acctID> CID </acctID>
+            <balance> B </balance>
+            ...
+        </account>
+        <account>
+            <acctID> Base </acctID>
+            <balance> B2 </balance>
+            ...
+        </account>
+        ...
+    </accounts>
+    requires B <Int V
+
+
+rule [Transfer-Send-Successful]:
+    <k> Base:Int ~> "#FundSend#" ~> V:Int, .Values => true ... </k>
     <currentAccount> #account(CID,CNAME) </currentAccount>
     <accounts>
         <account>
@@ -146,7 +174,25 @@ rule [Fund-Transfer-Failed]:
         </account>
         ...
     </accounts>
-    requires (Id2String(FN) ==String "transfer") andBool (B <Int V)
+    requires B >=Int V
+
+rule [Transfer-Send-Failed]:
+    <k> Base:Int ~>  "#FundSend#" ~> V:Int, .Values => false ... </k>
+    <currentAccount> #account(CID,CNAME) </currentAccount>
+    <accounts>
+        <account>
+            <acctID> CID </acctID>
+            <balance> B </balance>
+            ...
+        </account>
+        <account>
+            <acctID> Base </acctID>
+            <balance> B2 </balance>
+            ...
+        </account>
+        ...
+    </accounts>
+    requires B <Int V
 
 rule [While]:
     <k> while (E:Expression) S:Statement => if (E) { S #loop_mark while (E) S } ... </k>        [structural]
