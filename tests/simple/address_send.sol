@@ -24,26 +24,23 @@ contract C {
 "Test1" : {
 	"exec" : {
 	    "code" : #solidity(
-            address addr = new C();
-            addr.send(100);
-            //bool result1 = addr.send(100);
+            address payable addr = new C();
+            bool result1 = addr.send(100);
             uint balance1 = addr.balance;
 
-            address addr2 = new C();
-            addr2.send(200);
-            //bool result2 = addr2.send(200);
+            address payable addr2 = new C();
+            bool result2 = addr2.send(200);
             uint balance2 = addr2.balance;
 
-            address addr3 = new C();
-            addr3.send(1000000);
-            //bool result3 = addr3.send(1000000);
+            address payable addr3 = new C();
+            bool result3 = addr3.send(1000000);
             uint balance3 = addr3.balance;
         )
 	},
 	"post" : {
-	    //"mem" :  #exists("result1", true),
-        //"mem" :  #exists("result2", true),
-        //"mem" :  #exists("result3", false),
+	    "mem" :  #exists("result1", true),
+        "mem" :  #exists("result2", true),
+        "mem" :  #exists("result3", false),
         "mem" :  #exists("balance1", 100),
         "mem" :  #exists("balance2", 200),
         "mem" :  #exists("balance3", 0)

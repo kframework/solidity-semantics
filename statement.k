@@ -99,23 +99,33 @@ rule [Syntactic-Sugar-Internal-Call]:
 //******************************************************************/
 
 
-rule [Syntactic-Sugar-External-Call-Decompose]:
-    <k> #externalFunctionCall(MemAcs:MemberAccess, ARGS:Values) => MemAcs ~> ARGS ... </k>
-
 rule [Send-Fund]:
-    <k> #memberAccess(Base:Id, FN:Id) => Base ~> "#FundSend#" ... </k>
-    <env> ... Base |-> #storedVar(_:Int, address:TypeName, _:MemFlag) ...</env>
+    <k> #externalFunctionCall(#memberAccess(Base:Id, FN:Id), ARGS:Values) => Base ~> "#FundSend#" ~> ARGS ... </k>
+    <env> ... Base |-> #storedVar(_:Int, _:AddressPayableType, _:MemFlag) ...</env>
     requires (Id2String(FN) ==String "send")
 
 rule [Transfer-Fund]:
-    <k> #memberAccess(Base:Id, FN:Id) => Base ~> "#TransferFund#" ... </k>
-    <env> ... Base |-> #storedVar(_:Int, address:TypeName, _:MemFlag) ...</env>
+    <k> #externalFunctionCall(#memberAccess(Base:Id, FN:Id), ARGS:Values) => Base ~> "#TransferFund#" ~> ARGS ... </k>
+    <env> ... Base |-> #storedVar(_:Int, _:AddressType, _:MemFlag) ...</env>
     requires (Id2String(FN) ==String "transfer")
+
+rule [Syntactic-Sugar-External-Call-Decompose]:
+    <k> #externalFunctionCall(MemAcs:MemberAccess, ARGS:Values) => MemAcs ~> ARGS ... </k>
+
+// rule [Send-Fund]:
+//     <k> #memberAccess(Base:Id, FN:Id) => Base ~> "#FundSend#" ... </k>
+//     <env> ... Base |-> #storedVar(_:Int, address:AddressType, _:MemFlag) ...</env>
+//     requires (Id2String(FN) ==String "send") andBool (getKLabel(address) ==K #klabel(`#address`))
+
+// rule [Transfer-Fund]:
+//     <k> #memberAccess(Base:Id, FN:Id) => Base ~> "#TransferFund#" ... </k>
+//     <env> ... Base |-> #storedVar(_:Int, address:TypeName, _:MemFlag) ...</env>
+//     requires (Id2String(FN) ==String "transfer")
 
 
 rule [Syntactic-Sugar-External-Call-Compose]:
     <k> #memberAccess(Base:Expression, FN:Id) ~> ARGS:Values => functionCall(Base; FN; ARGS) ... </k>
-    requires notBool(Id2String(FN) ==String "send") andBool notBool(Id2String(FN) ==String "transfer")
+    //requires notBool(Id2String(FN) ==String "send") andBool notBool(Id2String(FN) ==String "transfer")
 
 rule [Transfer-Fund-Successful]:
     <k> Base:Int ~> "#TransferFund#" ~> V:Int, .Values => #end_Exp ... </k>
