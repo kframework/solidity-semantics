@@ -22,9 +22,10 @@ syntax ContractPart ::= StateVariableDeclaration
                       | FunctionDefinition
 
 
-syntax TypeName ::= ElementaryTypeName
-                  | UserDefinedTypeName
+syntax TypeName ::= NonArrayType
                   | ArrayTypeName
+
+syntax NonArrayType ::= ElementaryTypeName | UserDefinedTypeName
 
 syntax UserDefinedTypeName ::= Id
 

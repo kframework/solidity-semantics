@@ -9,8 +9,8 @@ module EXPRESSION
 imports SOLIDITY-SYNTAX
 imports CONFIGURATION
 
-rule [Allocate-Global-ElementaryType]:
-    <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName,  #storage, L)) => . ...</k>
+rule [Allocate-Global-NonArrayType]:
+    <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:NonArrayType,  #storage, L)) => . ...</k>
     <account>
         <acctID> N </acctID>
         <contractName> CN </contractName>
@@ -20,8 +20,8 @@ rule [Allocate-Global-ElementaryType]:
         ...
     </account>
 
-rule [Allocate-Local-ElementaryType]:
-    <k> #allocate(C, CN, #varInfo(X:Id, E:Value, T:ElementaryTypeName, #mem, L)) => . ...</k>
+rule [Allocate-Local-NonArrayType]:
+    <k> #allocate(C, CN, #varInfo(X:Id, E:Value, T:NonArrayType, #mem, L)) => . ...</k>
     <env> ENV:Map => ENV[X <- #storedVar(Slot +Int 1, T, #mem, 1)] </env>
     <currentAccount> #account(C, CN) </currentAccount>
     <localMem> MEM:Map => MEM[Slot +Int 1 <- E] </localMem>
@@ -46,7 +46,7 @@ rule
         <acctEnv> ... X |-> #storedVar(A => A -Int L +Int 1, T => T[Len], #storage, _ => L) ... </acctEnv>
         ...
     </account>
-  
+
 rule
     <k> #allocateArray(#allocate(N, CN, #varInfo(X, E, T:ArrayTypeName, #mem, L)), Len, Len) => . ...</k>
     <env> ... X |-> #storedVar(_, T => T[Len], #mem, _) ...</env>
@@ -78,9 +78,9 @@ rule
 rule
     <k> X:Expression[Index:Int] = I:Value => #write(X[Index],I) ...</k>
 
-rule [Read-ElementaryType]:
+rule [Read-NonArrayType]:
     <k> #read(X:Id) => #readAddress(N, M) ...</k>
-    <env> ... X |-> #storedVar(N:Int, _:ElementaryTypeName, M, 1) ...</env>
+    <env> ... X |-> #storedVar(N:Int, _:NonArrayType, M, 1) ...</env>
 
 rule [Read-ArrayType]:
     <k> #read(X:Expression[Index:Int]) => #readArray(X, X[Index]) ...</k>
@@ -112,9 +112,9 @@ rule [Read-State-Variables]:
         ...
     </account>
 
-rule [Write-ElementaryType]:
+rule [Write-NonArrayType]:
     <k> #write(X:Id,I:Value) => #writeAddress(N, I, M) ...</k>
-    <env> ... X |-> #storedVar(N:Int, _:ElementaryTypeName, M, 1) ...</env>
+    <env> ... X |-> #storedVar(N:Int, _:NonArrayType, M, 1) ...</env>
 
 rule [Write-ArrayType]:
     <k> #write(X:Expression[Index:Int],I:Value) => #writeArray(X, X[Index], I) ...</k>
@@ -122,7 +122,7 @@ rule [Write-ArrayType]:
 rule
     <k> #writeArray(X:Expression[Index:Int], Y, I) => #writeArray(X, Y, I) ...</k>
 
-rule 
+rule
     <k> #writeArray(X:Id, Y:IndexAccess,I:Value) => #writeAddress(#getAddress(N, Y, 0, T, L), I, M) ...</k>
     <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, M, L) ...</env>
 
