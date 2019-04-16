@@ -23,7 +23,10 @@ contract Test {
 
 "Test1" : {
     "exec" : {
-        "code" : #solidity( int value = functionCall(new Test(); arrayRead; 0);)
+        "code" : #solidity(
+                    Test t = new Test();
+                    int value = t.arrayRead(0);
+                )
     },
     "post" : {
         "mem" :  #exists("value", 1)
@@ -32,7 +35,10 @@ contract Test {
 
 "Test2" : {
     "exec" : {
-        "code" : #solidity( int value = functionCall(new Test(); arrayRead; 1);)
+        "code" : #solidity(
+                    Test t = new Test();
+                    int value = t.arrayRead(1);
+                )
     },
     "post" : {
         "mem" :  #exists("value", 2)
@@ -41,7 +47,10 @@ contract Test {
 
 "Test3" : {
     "exec" : {
-        "code" : #solidity( int value = functionCall(new Test(); arrayRead; 2);)
+        "code" : #solidity(
+                    Test t = new Test();
+                    int value = t.arrayRead(2);
+                )
     },
     "post" : {
         "mem" :  #exists("value", 3)
@@ -50,7 +59,10 @@ contract Test {
 
 "Test4" : {
     "exec" : {
-        "code" : #solidity( int value = functionCall(new Test(); arrayRead; 10);)
+        "code" : #solidity(
+                    Test t = new Test();
+                    int value = t.arrayRead(10);
+                )
     },
     "post" : {
         "mem" :  #exists("value", 1)
