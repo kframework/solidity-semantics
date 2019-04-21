@@ -73,20 +73,20 @@ rule
     <k> X:Id = I:Value => #write(X,I) ...</k>
 
 rule
-    <k> X:Expression[Index:Int] => #read(X[Index]) ...</k>
+    <k> X:Expression[Index] => #read(X[Index]) ...</k>
 
 rule
-    <k> X:Expression[Index:Int] = I:Value => #write(X[Index],I) ...</k>
+    <k> X:Expression[Index] = I:Value => #write(X[Index],I) ...</k>
 
 rule [Read-NonArrayType]:
     <k> #read(X:Id) => #readAddress(N, M) ...</k>
     <env> ... X |-> #storedVar(N:Int, _:NonArrayType, M, 1) ...</env>
 
 rule [Read-ArrayType]:
-    <k> #read(X:Expression[Index:Int]) => #readArray(X, X[Index]) ...</k>
+    <k> #read(X:Expression[Index]) => #readArray(X, X[Index]) ...</k>
 
 rule
-    <k> #readArray(X:Expression[Index:Int], Y) => #readArray(X, Y) ...</k>
+    <k> #readArray(X:Expression[Index], Y) => #readArray(X, Y) ...</k>
 
 rule
     <k> #readArray(X:Id, Y:IndexAccess) => #readAddress(#getIndexAddress(N, Y, 0, T, Len), M) ...</k>
@@ -105,7 +105,10 @@ rule
     <k> #getAddress(N, X:Id, D, Len, L) => N +Int D ...</k>
 
 rule
-    <k> #getAddress(N, X:Expression[Index:Int], D, Len, ListItem(IndexLen)L:List) => #getAddress(N, X, D +Int Index *Int Len, Len *Int IndexLen, L) ...</k>
+    <k> #getAddress(N, X:Expression[Index:Expression], D, Len, ListItem(IndexLen)L:List) => #getAddress(N, X, #getRelativeAddr(D, Index, Len), Len *Int IndexLen, L) ...</k>
+
+rule
+    <k> #getRelativeAddr(D, Index:Int, Len) => D +Int Index *Int Len ...</k>
 
 rule [Read-Local-Variables]:
     <k> #readAddress(N, #mem) => I ...</k>
@@ -126,10 +129,10 @@ rule [Write-NonArrayType]:
     <env> ... X |-> #storedVar(N:Int, _:NonArrayType, M, 1) ...</env>
 
 rule [Write-ArrayType]:
-    <k> #write(X:Expression[Index:Int],I:Value) => #writeArray(X, X[Index], I) ...</k>
+    <k> #write(X:Expression[Index],I:Value) => #writeArray(X, X[Index], I) ...</k>
 
 rule
-    <k> #writeArray(X:Expression[Index:Int], Y, I) => #writeArray(X, Y, I) ...</k>
+    <k> #writeArray(X:Expression[Index], Y, I) => #writeArray(X, Y, I) ...</k>
 
 rule
     <k> #writeArray(X:Id, Y:IndexAccess,I:Value) => #writeAddress(#getIndexAddress(N, Y, 0, T, Len), I, M) ...</k>

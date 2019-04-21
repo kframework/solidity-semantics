@@ -260,6 +260,7 @@ syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode | #allocat
 
 syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#" | "#transfer-failed#"
 
-syntax Expression ::= #getAddress(Int, Expression, Int, Int, List) | #recordIndexLength(Int, Expression, Int, TypeName, Int, List) | #getIndexAddress(Int, Expression, Int, TypeName, Int)
+syntax Expression ::= #getAddress(Int, Expression, Expression, Int, List) [strict(3)] | #recordIndexLength(Int, Expression, Int, TypeName, Int, List) | #getIndexAddress(Int, Expression, Int, TypeName, Int) | #getRelativeAddr(Int, Expression, Int) [strict(2)]
+
 
 endmodule

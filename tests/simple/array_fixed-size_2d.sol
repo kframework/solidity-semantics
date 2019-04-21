@@ -12,6 +12,7 @@ contract Test {
 
                 j = j + 1;
             }
+            j = 0;
             i = i + 1;
         }
     }
