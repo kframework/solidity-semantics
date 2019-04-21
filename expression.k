@@ -89,14 +89,23 @@ rule
     <k> #readArray(X:Expression[Index:Int], Y) => #readArray(X, Y) ...</k>
 
 rule
-    <k> #readArray(X:Id, Y:IndexAccess) => #readAddress(#getAddress(N, Y, 0, T, L), M) ...</k>
-    <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, M, L) ...</env>
+    <k> #readArray(X:Id, Y:IndexAccess) => #readAddress(#getIndexAddress(N, Y, 0, T, Len), M) ...</k>
+    <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, M, Len) ...</env>
 
 rule
-    <k> #getAddress(N, X:Id, D, T, L) => N +Int D ...</k>
+    <k> #getIndexAddress(N, X, D, T, Len) => #recordIndexLength(N, X, D, T, Len, .List) ...</k>
 
 rule
-    <k> #getAddress(N, X:Expression[Index:Int], D, T[Len], L) => #getAddress(N, X, D +Int Index *Int L /Int Len, T, L /Int Len) ...</k>
+    <k> #recordIndexLength(N, X, D, T[IdxLen], Len, L:List) => #recordIndexLength(N, X, D, T, Len, ListItem(IdxLen)L) ...</k>
+
+rule
+    <k> #recordIndexLength(N, X, D, T:ElementaryTypeName, Len, L:List) => #getAddress(N, X, D, 1, L) ...</k>
+
+rule
+    <k> #getAddress(N, X:Id, D, Len, L) => N +Int D ...</k>
+
+rule
+    <k> #getAddress(N, X:Expression[Index:Int], D, Len, ListItem(IndexLen)L:List) => #getAddress(N, X, D +Int Index *Int Len, Len *Int IndexLen, L) ...</k>
 
 rule [Read-Local-Variables]:
     <k> #readAddress(N, #mem) => I ...</k>
@@ -123,8 +132,8 @@ rule
     <k> #writeArray(X:Expression[Index:Int], Y, I) => #writeArray(X, Y, I) ...</k>
 
 rule
-    <k> #writeArray(X:Id, Y:IndexAccess,I:Value) => #writeAddress(#getAddress(N, Y, 0, T, L), I, M) ...</k>
-    <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, M, L) ...</env>
+    <k> #writeArray(X:Id, Y:IndexAccess,I:Value) => #writeAddress(#getIndexAddress(N, Y, 0, T, Len), I, M) ...</k>
+    <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, M, Len) ...</env>
 
 rule [Write-Local-Variables]:
     <k> #writeAddress(N, I, #mem) => #end_Exp ...</k>
