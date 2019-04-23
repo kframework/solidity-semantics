@@ -199,11 +199,15 @@ syntax Continue ::= "continue" ";"
 
 syntax NewExpression ::= "new" Id "(" ExpressionList ")"
 
+syntax TupleExpression ::= "[" ExpressionList "]"       [klabel(#bracketTuple),strict(1)]
+//                         | "(" ExpressionList ")"       [klabel(#parTuple),strict(1)]
+
 syntax Expression ::= Id | Value
                 | NewExpression
                 | IndexAccess
                 | FunctionCall
                 | MemberAccess
+                | TupleExpression
                 > left:
                   Expression "*" Expression            [klabel(#multexp),strict,left]
                 | Expression "/" Expression            [klabel(#divtexp),strict,left]
