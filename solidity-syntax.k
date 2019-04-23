@@ -246,6 +246,6 @@ syntax Exec
 
 syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode
 
-syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#"
+syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#" | "#transfer-failed#"
 
 endmodule

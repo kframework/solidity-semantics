@@ -106,7 +106,7 @@ rule [Send-Fund]:
 
 rule [Transfer-Fund]:
     <k> #externalFunctionCall(#memberAccess(Base:Id, FN:Id), ARGS:Values) => Base ~> "#TransferFund#" ~> ARGS ... </k>
-    <env> ... Base |-> #storedVar(_:Int, _:AddressType, _:MemFlag) ...</env>
+    <env> ... Base |-> #storedVar(_:Int, _:AddressPayableType, _:MemFlag) ...</env>
     requires (Id2String(FN) ==String "transfer")
 
 rule [Syntactic-Sugar-External-Call-Decompose]:
@@ -152,6 +152,11 @@ syntax SolidityItem ::= "#InsufficientBalance"
 rule [Transfer-Fund-Failed]:
     <k> Base:Int ~>  "#TransferFund#" ~> V:Int, .Values => "#InsufficientBalance" ... </k>
     <currentAccount> #account(CID,CNAME) </currentAccount>
+    <callState>
+        ...
+        <abnormalMode> _:Bool => true </abnormalMode>
+        <abnormalCode> _ => #transfer-failed# </abnormalCode>
+    </callState>
     <accounts>
         <account>
             <acctID> CID </acctID>
