@@ -24,16 +24,15 @@ contract C {
 "Test1" : {
 	"exec" : {
 	    "code" : #solidity(
-            address addr = new C();
+            address payable addr = new C();
             addr.transfer(100);
             int balance1 = addr.balance;
 
             C t1 = C(addr);
             int sum = t1.f(2,1);
 
-            address addr2 = new C();
+            address payable addr2 = new C();
             addr2.transfer(200);
-            int balance2 = addr2.balance;
 
             C t2 = C(addr2);
             int sum2 = t2.f(2,1);
@@ -42,8 +41,9 @@ contract C {
 	"post" : {
 	    "mem" :  #exists("sum",3),
         "mem" :  #exists("sum2",3),
-        "mem" :  #exists("balance1", 100),
-        "mem" :  #exists("balance2", 200)
+        "mem" :  #exists("balance1",100),
+        #Account(addr) : { #balance(100) },
+        #Account(addr2) : { #balance(200) }
 	}
    }
 }

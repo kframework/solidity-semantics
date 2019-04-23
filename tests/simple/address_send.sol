@@ -26,24 +26,21 @@ contract C {
 	    "code" : #solidity(
             address payable addr = new C();
             bool result1 = addr.send(100);
-            uint balance1 = addr.balance;
 
             address payable addr2 = new C();
             bool result2 = addr2.send(200);
-            uint balance2 = addr2.balance;
 
             address payable addr3 = new C();
             bool result3 = addr3.send(1000000);
-            uint balance3 = addr3.balance;
         )
 	},
 	"post" : {
 	    "mem" :  #exists("result1", true),
         "mem" :  #exists("result2", true),
         "mem" :  #exists("result3", false),
-        "mem" :  #exists("balance1", 100),
-        "mem" :  #exists("balance2", 200),
-        "mem" :  #exists("balance3", 0)
+        #Account(addr) : { #balance(100) },
+        #Account(addr2) : { #balance(200) },
+        #Account(addr3) : { #balance(0) }
 	}
    }
 }

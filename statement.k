@@ -112,20 +112,8 @@ rule [Transfer-Fund]:
 rule [Syntactic-Sugar-External-Call-Decompose]:
     <k> #externalFunctionCall(MemAcs:MemberAccess, ARGS:Values) => MemAcs ~> ARGS ... </k>
 
-// rule [Send-Fund]:
-//     <k> #memberAccess(Base:Id, FN:Id) => Base ~> "#FundSend#" ... </k>
-//     <env> ... Base |-> #storedVar(_:Int, address:AddressType, _:MemFlag) ...</env>
-//     requires (Id2String(FN) ==String "send") andBool (getKLabel(address) ==K #klabel(`#address`))
-
-// rule [Transfer-Fund]:
-//     <k> #memberAccess(Base:Id, FN:Id) => Base ~> "#TransferFund#" ... </k>
-//     <env> ... Base |-> #storedVar(_:Int, address:TypeName, _:MemFlag) ...</env>
-//     requires (Id2String(FN) ==String "transfer")
-
-
 rule [Syntactic-Sugar-External-Call-Compose]:
     <k> #memberAccess(Base:Expression, FN:Id) ~> ARGS:Values => functionCall(Base; FN; ARGS) ... </k>
-    //requires notBool(Id2String(FN) ==String "send") andBool notBool(Id2String(FN) ==String "transfer")
 
 rule [Transfer-Fund-Successful]:
     <k> Base:Int ~> "#TransferFund#" ~> V:Int, .Values => #end_Exp ... </k>
@@ -145,12 +133,8 @@ rule [Transfer-Fund-Successful]:
     </accounts>
     requires B >=Int V
 
-// Do we need the following rule for insufficient balance transfer?
-
-syntax SolidityItem ::= "#InsufficientBalance"
-
 rule [Transfer-Fund-Failed]:
-    <k> Base:Int ~>  "#TransferFund#" ~> V:Int, .Values => "#InsufficientBalance" ... </k>
+    <k> Base:Int ~>  "#TransferFund#" ~> V:Int, .Values => #end_Exp ... </k>
     <currentAccount> #account(CID,CNAME) </currentAccount>
     <callState>
         ...
