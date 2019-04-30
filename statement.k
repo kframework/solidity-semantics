@@ -110,10 +110,11 @@ rule [Transfer-Fund]:
     requires (Id2String(FN) ==String "transfer")
 
 rule [Syntactic-Sugar-External-Call-Decompose]:
-    <k> #externalFunctionCall(MemAcs:MemberAccess, ARGS:Values) => MemAcs ~> ARGS ... </k>
+    <k> #externalFunctionCall(#memberAccess(Base:Id, FN:Id), ARGS:Values) => #memberAccess(Base, FN) ~> ARGS ... </k>
+    requires (notBool (Id2String(FN) ==String "send")) andBool (notBool (Id2String(FN) ==String "transfer"))
 
 rule [Syntactic-Sugar-External-Call-Compose]:
-    <k> #memberAccess(Base:Expression, FN:Id) ~> ARGS:Values => functionCall(Base; FN; ARGS) ... </k>
+    <k> #memberAccess(Base:Int, FN:Id) ~> ARGS:Values => functionCall(Base; FN; ARGS) ... </k>
 
 rule [Transfer-Fund-Successful]:
     <k> Base:Int ~> "#TransferFund#" ~> V:Int, .Values => #end_Exp ... </k>
