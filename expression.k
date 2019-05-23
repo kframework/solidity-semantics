@@ -61,6 +61,9 @@ rule
     </account>
 
 rule
+    <k> [E:ExpressionList] => #tupleExp(E) ...</k>
+
+rule
     <k> X:Id => #read(X) ...</k>
     requires notBool (Id2String(X) ==String "this")
 
@@ -69,8 +72,24 @@ rule [Keyword-This]:
     <currentAccount> #account(C, CN) </currentAccount>
     requires Id2String(THIS) ==String "this"
 
-rule
+rule [Assign-NonArrayType]:
     <k> X:Id = I:Value => #write(X,I) ...</k>
+    <env> ... X |-> #storedVar(_, _:NonArrayType, _, _) ...</env>
+
+rule [Assign-ArrayType-Const]:
+    <k> X:Id = #tupleExp(E) => #assignArray(X, E, Addr, L /Int I, T) ~> #end_Exp ...</k>
+    <env> ... X |-> #storedVar(Addr:Int, T[I:Int], _, L) ...</env>
+
+rule
+    <k> #assignArray(X, #tupleExp(E:ExpressionList),EL:ExpressionList, Addr, L, T[I]) => #assignArray(X, E, Addr, L /Int I, T) ~> #assignArray(X, EL, Addr +Int L, L, T[I]) ...</k>
+    requires L >Int 1
+
+rule
+    <k> #assignArray(X, V:Value,E:Values, Addr, 1, T) => #writeAddress(Addr, V, M); ~> #assignArray(X, E, Addr +Int 1, 1, T)...</k>
+    <env> ... X |-> #storedVar(_, _, M, _) ...</env>
+
+rule
+    <k> #assignArray(X, .ExpressionList, Addr, L, T) => . ...</k>
 
 rule
     <k> X:Expression[Index] => #read(X[Index]) ...</k>
@@ -82,7 +101,7 @@ rule [Read-NonArrayType]:
     <k> #read(X:Id) => #readAddress(N, M) ...</k>
     <env> ... X |-> #storedVar(N:Int, _:NonArrayType, M, 1) ...</env>
 
-rule [Read-ArrayType]:
+rule [Read-ArrayType-Index]:
     <k> #read(X:Expression[Index]) => #readArray(X, X[Index]) ...</k>
 
 rule
@@ -128,7 +147,7 @@ rule [Write-NonArrayType]:
     <k> #write(X:Id,I:Value) => #writeAddress(N, I, M) ...</k>
     <env> ... X |-> #storedVar(N:Int, _:NonArrayType, M, 1) ...</env>
 
-rule [Write-ArrayType]:
+rule [Write-ArrayType-Index]:
     <k> #write(X:Expression[Index],I:Value) => #writeArray(X, X[Index], I) ...</k>
 
 rule

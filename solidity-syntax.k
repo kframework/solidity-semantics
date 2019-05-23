@@ -155,6 +155,7 @@ syntax SimpleStatement ::= FunctionCall
                          | VariableDefinition
                          | Return
                          | NewExpression
+                         | MemOperation
 
 syntax BlockStatement ::= IfStatement
                         | WhileStatement
@@ -180,13 +181,13 @@ syntax VariableDefinition ::= "var" Id
                             | VariableDeclaration
                             | VariableDeclaration "=" Expression    [strict(2)]
 
-syntax KResult ::= Value | Values
+syntax KResult ::= Value | Values 
 
 syntax Value
-       ::= Bool | Int | String
+       ::= Bool | Int | String | #tupleExp(ExpressionList)
 
 syntax Values
-       ::= List{Value, ","}
+       ::= List{Value, ","} 
 
 syntax ExpressionList ::= Values
 
@@ -202,7 +203,7 @@ syntax NewExpression ::= "new" Id "(" ExpressionList ")"
 syntax TupleExpression ::= "[" ExpressionList "]"       [klabel(#bracketTuple),strict(1)]
 //                         | "(" ExpressionList ")"       [klabel(#parTuple),strict(1)]
 
-syntax Expression ::= Id | Value
+syntax Expression ::= Id | Value 
                 | NewExpression
                 | IndexAccess
                 | FunctionCall
@@ -260,11 +261,11 @@ syntax MemFlag
 syntax Exec
        ::= "#execute"
 
-syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode | #allocateArray(MemOperation, Int, Int) | #readArray(Expression, IndexAccess) | #writeArray(Expression, IndexAccess, Expression) 
+syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode | #allocateArray(MemOperation, Int, Int) | #readArray(Expression, IndexAccess) | #writeArray(Expression, IndexAccess, Expression) | #assignArray(Id, ExpressionList, Expression, Expression, TypeName) [strict(3,4)] 
 
 syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#" | "#transfer-failed#"
 
-syntax Expression ::= #getAddress(Int, Expression, Expression, Int, List) [strict(3)] | #recordIndexLength(Int, Expression, Int, TypeName, Int, List) | #getIndexAddress(Int, Expression, Int, TypeName, Int) | #getRelativeAddr(Int, Expression, Int) [strict(2)]
+syntax Expression ::= #getAddress(Int, Expression, Expression, Int, List) [strict(3)] | #recordIndexLength(Int, Expression, Int, TypeName, Int, List) | #getIndexAddress(Int, Expression, Int, TypeName, Int) | #getRelativeAddr(Int, Expression, Int) [strict(2)] | #tupleExp(ExpressionList) [strict]
 
 
 endmodule
