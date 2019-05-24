@@ -64,6 +64,10 @@ rule
     <k> [E:ExpressionList] => #tupleExp(E) ...</k>
 
 rule
+    <k> #read(X:Id) => #array(X) ...</k>
+    <env> ... X |-> #storedVar(_, _:ArrayTypeName, _, _) ...</env>
+
+rule 
     <k> X:Id => #read(X) ...</k>
     requires notBool (Id2String(X) ==String "this")
 
@@ -91,11 +95,40 @@ rule
 rule
     <k> #assignArray(X, .ExpressionList, Addr, L, T) => . ...</k>
 
+rule [Assign-ArrayType-Array]:
+    <k> X:Id = #array(Y:Id) => #copyArray(AddrX, MX, AddrY, MY, LX, 0) ~> #end_Exp ...</k>
+    <env> ... (X |-> #storedVar(AddrX:Int, _:ArrayTypeName, MX, LX)) (Y |-> #storedVar(AddrY:Int, _:ArrayTypeName, MY, LY)) ...</env>
+    requires LX ==Int LY
+
+rule
+    <k> #copyArray(AddrX, MX, AddrY, MY, L, N) => #writeAddress(AddrX, #readAddress(AddrY, MY), MX); ~>  #copyArray(AddrX +Int 1, MX, AddrY +Int 1, MY, L, N +Int 1) ...</k>
+    requires L >Int N
+
+rule
+    <k> #copyArray(AddrX, MX, AddrY, MY, L, L) => . ...</k>
+
 rule
     <k> X:Expression[Index] => #read(X[Index]) ...</k>
 
 rule
-    <k> X:Expression[Index] = I:Value => #write(X[Index],I) ...</k>
+    <k> X:Expression[Index] = I:ValueResult => #write(X[Index],I) ...</k>
+
+rule [Assign-ArrayType-Partial]:
+    <k> X:Expression[Index] = #tupleExp(E) => #processArrayExp(X, #tupleExp(E), ListItem(Index)) ...</k>
+
+rule
+    <k> #processArrayExp(X:Expression[Index], #tupleExp(E), IdxList) => #processArrayExp(X, #tupleExp(E), ListItem(Index)IdxList) ...</k>
+
+rule
+    <k> #processArrayExp(X:Id, #tupleExp(E), ListItem(Index)IdxList) => #assignArrayPartial(X, E, T, Index *Int (L /Int I), IdxList, L /Int I) ...</k>
+    <env> ... X |-> #storedVar(_, T[I:Int], _, L) ...</env>
+
+rule
+    <k> #assignArrayPartial(X, E, T[I:Int], D, ListItem(Index)IdxList, L) => #assignArrayPartial(X, E, T, D +Int (Index *Int (L /Int I)), IdxList, L /Int I) ...</k>
+    
+rule
+    <k> #assignArrayPartial(X, E, T[I:Int], D, .List, L) => #assignArray(X, E, Addr +Int D, L /Int I, T) ~> #end_Exp ...</k>
+    <env> ... X |-> #storedVar(Addr:Int, _, _, _) ...</env>
 
 rule [Read-NonArrayType]:
     <k> #read(X:Id) => #readAddress(N, M) ...</k>
@@ -148,21 +181,21 @@ rule [Write-NonArrayType]:
     <env> ... X |-> #storedVar(N:Int, _:NonArrayType, M, 1) ...</env>
 
 rule [Write-ArrayType-Index]:
-    <k> #write(X:Expression[Index],I:Value) => #writeArray(X, X[Index], I) ...</k>
+    <k> #write(X:Expression[Index],I:ValueResult) => #writeArray(X, X[Index], I) ...</k>
 
 rule
-    <k> #writeArray(X:Expression[Index], Y, I) => #writeArray(X, Y, I) ...</k>
+    <k> #writeArray(X:Expression[Index], Y, I:ValueResult) => #writeArray(X, Y, I) ...</k>
 
 rule
-    <k> #writeArray(X:Id, Y:IndexAccess,I:Value) => #writeAddress(#getIndexAddress(N, Y, 0, T, Len), I, M) ...</k>
+    <k> #writeArray(X:Id, Y:IndexAccess,I:ValueResult) => #writeAddress(#getIndexAddress(N, Y, 0, T, Len), I, M) ...</k>
     <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, M, Len) ...</env>
 
 rule [Write-Local-Variables]:
-    <k> #writeAddress(N, I, #mem) => #end_Exp ...</k>
+    <k> #writeAddress(N, I:ValueResult, #mem) => #end_Exp ...</k>
     <localMem> ... ((N |-> _:Value) => (N |-> I)) ...</localMem>
 
 rule [Write-State-Variables]:
-    <k> #writeAddress(N, I, #storage) => #end_Exp ...</k>
+    <k> #writeAddress(N, I:ValueResult, #storage) => #end_Exp ...</k>
     <currentAccount> #account(C, CN) </currentAccount>
     <account>
         <acctID> C </acctID>
@@ -189,6 +222,8 @@ rule <k> I1:Int <  I2:Int => I1  <Int I2 ... </k>
 rule <k> I1:Int <= I2:Int => I1 <=Int I2 ... </k>
 rule <k> I1:Int >  I2:Int => I1  >Int I2 ... </k>
 rule <k> I1:Int >= I2:Int => I1 >=Int I2 ... </k>
+rule <k> A:Bool && B:Bool => A andBool B ... </k>
+rule <k> A:Bool || B:Bool => A orBool B ... </k>
 
 
 endmodule

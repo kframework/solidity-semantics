@@ -174,7 +174,7 @@ rule <k> #clearContracts => . ... </k>
        _ => .Bag
      </contracts>
 
-rule <k> V:Value ~> #check Json:JSON => #check Json ...  </k>
+rule <k> V:ValueResult ~> #check Json:JSON => #check Json ...  </k>
      <result> _ =>  V </result>
 
 rule <k> .SoliditySimulation  => . </k>
@@ -320,7 +320,7 @@ rule <k> #check "post" : { K1 : V1:JSON , REST }
      	 	=> #check "post" : { (K1 : V1) } ~> #check "post" : { REST } ... </k>
 
 
-rule <k> #check "post" : {"result" : #solidity(V:Value) } => . ... </k>
+rule <k> #check "post" : {"result" : #solidity(V:ValueResult) } => . ... </k>
      <result> V </result>
 
 

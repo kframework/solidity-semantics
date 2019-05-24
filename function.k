@@ -276,7 +276,7 @@ rule [External-Call-Return]:
      <result> V </result>
 
 rule [ReturnValue]:
-     <k> return V:Value => #end_Exp ... </k>
+     <k> return V:ValueResult => #end_Exp ... </k>
      <result> _ => V </result>
      <callState>
         ...
