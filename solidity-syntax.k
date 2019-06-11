@@ -181,13 +181,13 @@ syntax VariableDefinition ::= "var" Id
                             | VariableDeclaration
                             | VariableDeclaration "=" Expression    [strict(2)]
 
-syntax KResult ::= Value | Values 
+syntax KResult ::= Value | Values
 
 syntax Value
        ::= ValueResult | #tupleExp(ExpressionList) | #array(Id)
 
 syntax Values
-       ::= List{Value, ","} 
+       ::= List{Value, ","}
 
 syntax ExpressionList ::= Values
 
@@ -205,7 +205,7 @@ syntax NewExpression ::= "new" Id "(" ExpressionList ")"
 syntax TupleExpression ::= "[" ExpressionList "]"       [klabel(#bracketTuple),strict(1)]
 //                         | "(" ExpressionList ")"       [klabel(#parTuple),strict(1)]
 
-syntax Expression ::= Id | Value 
+syntax Expression ::= Id | Value
                 | NewExpression
                 | IndexAccess
                 | FunctionCall
@@ -249,16 +249,16 @@ syntax ValueResult
          | "#end_Exp"
 
 syntax VarInfo
-       ::= #varInfo(Id, Expression, TypeName, MemFlag, Int) [strict(2)]
+       ::= #varInfo(Id, Expression, TypeName, MemFlag, Int) 	[strict(2)]
          | #storedVar(Int, TypeName, MemFlag, Int)
 
 syntax MemOperation
         ::= #read(Expression)
-          | #readAddress(Expression, MemFlag) [strict(1)]
-          | #write(Expression, Expression) [strict(2)]
-          | #writeAddress(Expression, Expression, MemFlag) [strict(1,2)]
+          | #readAddress(Expression, MemFlag) 							[strict(1)]
+          | #write(Expression, Expression) 									[strict(2)]
+          | #writeAddress(Expression, Expression, MemFlag) 	[strict(1,2)]
           | #allocate(Int, AccountId, VarInfo)
- 
+
 syntax MemFlag
        ::= "#mem"
          | "#storage"
@@ -266,12 +266,25 @@ syntax MemFlag
 syntax Exec
        ::= "#execute"
 
-syntax SolidityItem ::= #exeStmt(Statement) | AbnormalTerminationCode | #allocateArray(MemOperation, Int, Int) | #readArray(Expression, IndexAccess) | #writeArray(Expression, IndexAccess, Expression) | #assignArray(Id, ExpressionList, Expression, Expression, TypeName) [strict(3,4)] | #copyArray(Int, MemFlag, Int, MemFlag, Int, Int)
-| #processArrayExp(Expression, Value, List) | #assignArrayPartial(Id, ExpressionList, TypeName, Int, List, Int) 
+syntax SolidityItem ::= #exeStmt(Statement)
+											| AbnormalTerminationCode
+											| #allocateArray(MemOperation, Int, Int)
+											| #readArray(Expression, IndexAccess)
+											| #writeArray(Expression, IndexAccess, Expression)
+											| #assignArray(Id, ExpressionList, Expression, Expression, TypeName) 		[strict(3,4)]
+											| #copyArray(Int, MemFlag, Int, MemFlag, Int, Int)
+											| #processArrayExp(Expression, Value, List)
+											| #assignArrayPartial(Id, ExpressionList, TypeName, Int, List, Int)
 
 syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#" | "#transfer-failed#"
 
-syntax Expression ::= #getAddress(Int, Expression, Expression, Int, List) [strict(3)] | #recordIndexLength(Int, Expression, Int, TypeName, Int, List) | #getIndexAddress(Int, Expression, Int, TypeName, Int) | #getRelativeAddr(Int, Expression, Int) [strict(2)] | #tupleExp(ExpressionList) [strict] | #array(Id) | MemOperation 
+syntax Expression ::= #getAddress(Int, Expression, Expression, Int, List)							[strict(3)]
+										| #recordIndexLength(Int, Expression, Int, TypeName, Int, List)
+										| #getIndexAddress(Int, Expression, Int, TypeName, Int)
+										| #getRelativeAddr(Int, Expression, Int) 													[strict(2)]
+										| #tupleExp(ExpressionList) 																			[strict]
+										| #array(Id)
+										| MemOperation
 
 
 endmodule

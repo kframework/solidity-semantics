@@ -67,7 +67,7 @@ rule
     <k> #read(X:Id) => #array(X) ...</k>
     <env> ... X |-> #storedVar(_, _:ArrayTypeName, _, _) ...</env>
 
-rule 
+rule
     <k> X:Id => #read(X) ...</k>
     requires notBool (Id2String(X) ==String "this")
 
@@ -125,7 +125,7 @@ rule
 
 rule
     <k> #assignArrayPartial(X, E, T[I:Int], D, ListItem(Index)IdxList, L) => #assignArrayPartial(X, E, T, D +Int (Index *Int (L /Int I)), IdxList, L /Int I) ...</k>
-    
+
 rule
     <k> #assignArrayPartial(X, E, T[I:Int], D, .List, L) => #assignArray(X, E, Addr +Int D, L /Int I, T) ~> #end_Exp ...</k>
     <env> ... X |-> #storedVar(Addr:Int, _, _, _) ...</env>
