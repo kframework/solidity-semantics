@@ -9,6 +9,14 @@ module EXPRESSION
 imports SOLIDITY-SYNTAX
 imports CONFIGURATION
 
+/*
+This rule allocates a non-array type variable named "X" in storage
+    CN  : contract name
+    C   : the logical address of the "CN" contract instance
+    L   : the number of storage slots required for variable "X"
+
+    ??  : L is not used in RHS of this rule
+*/
 rule [Allocate-Global-NonArrayType]:
     <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:NonArrayType,  #storage, L)) => . ...</k>
     <account>
@@ -20,6 +28,15 @@ rule [Allocate-Global-NonArrayType]:
         ...
     </account>
 
+
+/*
+This rule allocates a non-array type variable named "X" in memory
+    CN  : contract name
+    C   : the logical address of the "CN" contract instance
+    L   : the number of memory slots required for variable "X"
+
+    ??  : L is not used in RHS of this rule
+*/
 rule [Allocate-Local-NonArrayType]:
     <k> #allocate(C, CN, #varInfo(X:Id, E:Value, T:NonArrayType, #mem, L)) => . ...</k>
     <env> ENV:Map => ENV[X <- #storedVar(Slot +Int 1, T, #mem, 1)] </env>
@@ -27,17 +44,44 @@ rule [Allocate-Local-NonArrayType]:
     <localMem> MEM:Map => MEM[Slot +Int 1 <- E] </localMem>
     <memorySlots> Slot => Slot +Int 1 </memorySlots>
 
+
+/*
+This rule triggers the allocation of an array
+    CN  : contract name
+    N   : the logical address of the "CN" contract instance
+    X   : the name of the array
+    Len : the dimention of the array
+    M   : memory location (either #storage or #mem)
+    L   : the number of slots required for each element in the array (in the top level, L will be 1)
+*/
 rule [Allocate-Array]:
     <k> #allocate(N, CN, #varInfo(X:Id, E:Value, T:TypeName[Len:Int], M, L)) => #allocateArray(#allocate(N, CN, #varInfo(X, E, T, M, L *Int Len)), Len, 0)  ...</k>
 
+
+/*
+This rule recursively allocates each element in an array
+    A   : the term for allocating one element of the array
+    Len : the dimemtion of the array
+    N   : recursive index (starting from 0 and approaching "Len")
+*/
 rule
     <k> #allocateArray(A, Len, N) => A ~> #allocateArray(A, Len, N +Int 1) ...</k>
     requires N <Int Len
 
+
+/*
+This rule terminates the recursive allocation (in memory) of an array, whose element is non-array type.
+In addition, it corrects the information of the array.
+*/
 rule
     <k> #allocateArray(#allocate(N, CN, #varInfo(X, E, T:ElementaryTypeName, #mem, L)), Len, Len) => . ...</k>
     <env> ... X |-> #storedVar(A => A -Int L +Int 1, T => T[Len], #mem, _ => L) ...</env>
 
+
+/*
+This rule terminates the recursive allocation (in storage) of an array, whose element is non-array type.
+In addition, it corrects the information of the array.
+*/
 rule
     <k> #allocateArray(#allocate(N, CN, #varInfo(X, E, T:ElementaryTypeName, #storage, L)), Len, Len) => . ...</k>
     <account>
@@ -47,10 +91,20 @@ rule
         ...
     </account>
 
+
+/*
+This rule terminates the recursive allocation (in memory) of an array, whose element is array type.
+In addition, it corrects the information of the array.
+*/
 rule
     <k> #allocateArray(#allocate(N, CN, #varInfo(X, E, T:ArrayTypeName, #mem, L)), Len, Len) => . ...</k>
     <env> ... X |-> #storedVar(_, T => T[Len], #mem, _) ...</env>
 
+
+/*
+This rule terminates the recursive allocation (in storage) of an array, whose element is array type.
+In addition, it corrects the information of the array.
+*/
 rule
     <k> #allocateArray(#allocate(N, CN, #varInfo(X, E, T:ArrayTypeName, #storage, L)), Len, Len) => . ...</k>
     <account>
@@ -80,30 +134,77 @@ rule [Assign-NonArrayType]:
     <k> X:Id = I:Value => #write(X,I) ...</k>
     <env> ... X |-> #storedVar(_, _:NonArrayType, _, _) ...</env>
 
+/*
+This rule handles the assignment of a constant array to array "X", e.g., X = [1,2,3]
+    Addr: the starting (logical) address of array "X"
+    L   : the total number of slots occupied by array "X"
+    I   : the number of elements of the top dimention
+
+    If L/I is not equal to 1, it means that "X" consists of more than one dimention
+*/
 rule [Assign-ArrayType-Const]:
     <k> X:Id = #tupleExp(E) => #assignArray(X, E, Addr, L /Int I, T) ~> #end_Exp ...</k>
     <env> ... X |-> #storedVar(Addr:Int, T[I:Int], _, L) ...</env>
 
+/*
+This rule recursively assigns constant values (tuples) to each dimention of array "X"
+    Addr: the starting (logical) address to write values in
+    L   : the number of elements to be assigned
+    I   : the number of elements of the top dimention
+*/
 rule
     <k> #assignArray(X, #tupleExp(E:ExpressionList),EL:ExpressionList, Addr, L, T[I]) => #assignArray(X, E, Addr, L /Int I, T) ~> #assignArray(X, EL, Addr +Int L, L, T[I]) ...</k>
     requires L >Int 1
 
+/*
+This rule assigns constant tuples (values) to 1D (sub) array "X"
+    Addr: the starting (logical) address to write values in
+    L   : the number of elements to be assigned
+    I   : the number of elements of the top dimention
+*/
 rule
     <k> #assignArray(X, V:Value,E:Values, Addr, 1, T) => #writeAddress(Addr, V, M); ~> #assignArray(X, E, Addr +Int 1, 1, T)...</k>
     <env> ... X |-> #storedVar(_, _, M, _) ...</env>
 
+/*
+This rule terminates the assignment of constant values to an array.
+*/
 rule
     <k> #assignArray(X, .ExpressionList, Addr, L, T) => . ...</k>
 
+
+/*
+This rule triggers the deep copy of array "Y" to array "X"
+    AddrX   : starting (logical) address of array "X"
+    AddrY   : starting (logical) address of array "Y"
+    LX      : the number of elements in array "X"
+    LY      : the number of elements in array "Y"
+
+    ??: I would suggest to replace #array(Y) with its content, i.e., #tupleExp(E)
+*/
 rule [Assign-ArrayType-Array]:
     <k> X:Id = #array(Y:Id) => #copyArray(AddrX, MX, AddrY, MY, LX, 0) ~> #end_Exp ...</k>
     <env> ... (X |-> #storedVar(AddrX:Int, _:ArrayTypeName, MX, LX)) (Y |-> #storedVar(AddrY:Int, _:ArrayTypeName, MY, LY)) ...</env>
     requires LX ==Int LY
 
+
+/*
+This rule recursively copies each element of array "Y" to array "X"
+    AddrX   : starting (logical) address of array "X"
+    MX      : memory location of array "X"
+    AddrY   : starting (logical) address of array "Y"
+    MY      : memory location of array "Y"
+    L       : the number of elements to be copied
+    N       : recursive index for the copy (starting from 0 and approaching "L")
+*/
 rule
     <k> #copyArray(AddrX, MX, AddrY, MY, L, N) => #writeAddress(AddrX, #readAddress(AddrY, MY), MX); ~>  #copyArray(AddrX +Int 1, MX, AddrY +Int 1, MY, L, N +Int 1) ...</k>
     requires L >Int N
 
+
+/*
+This rule terminates the copy of arrays.
+*/
 rule
     <k> #copyArray(AddrX, MX, AddrY, MY, L, L) => . ...</k>
 

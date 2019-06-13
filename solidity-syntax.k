@@ -267,24 +267,24 @@ syntax Exec
        ::= "#execute"
 
 syntax SolidityItem ::= #exeStmt(Statement)
-											| AbnormalTerminationCode
-											| #allocateArray(MemOperation, Int, Int)
-											| #readArray(Expression, IndexAccess)
-											| #writeArray(Expression, IndexAccess, Expression)
-											| #assignArray(Id, ExpressionList, Expression, Expression, TypeName) 		[strict(3,4)]
-											| #copyArray(Int, MemFlag, Int, MemFlag, Int, Int)
-											| #processArrayExp(Expression, Value, List)
-											| #assignArrayPartial(Id, ExpressionList, TypeName, Int, List, Int)
+                      | AbnormalTerminationCode
+                      | #allocateArray(MemOperation, Int, Int)
+                      | #readArray(Expression, IndexAccess)
+                      | #writeArray(Expression, IndexAccess, Expression)
+                      | #assignArray(Id, ExpressionList, Expression, Expression, TypeName) 		[strict(3,4)]
+                      | #copyArray(Int, MemFlag, Int, MemFlag, Int, Int)
+                      | #processArrayExp(Expression, Value, List)
+                      | #assignArrayPartial(Id, ExpressionList, TypeName, Int, List, Int)
 
 syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#" | "#transfer-failed#"
 
 syntax Expression ::= #getAddress(Int, Expression, Expression, Int, List)							[strict(3)]
-										| #recordIndexLength(Int, Expression, Int, TypeName, Int, List)
-										| #getIndexAddress(Int, Expression, Int, TypeName, Int)
-										| #getRelativeAddr(Int, Expression, Int) 													[strict(2)]
-										| #tupleExp(ExpressionList) 																			[strict]
-										| #array(Id)
-										| MemOperation
+                    | #recordIndexLength(Int, Expression, Int, TypeName, Int, List)
+                    | #getIndexAddress(Int, Expression, Int, TypeName, Int)
+                    | #getRelativeAddr(Int, Expression, Int) 													[strict(2)]
+                    | #tupleExp(ExpressionList) 																			[strict]
+                    | #array(Id)
+                    | MemOperation
 
 
 endmodule
