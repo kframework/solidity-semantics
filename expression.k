@@ -214,7 +214,25 @@ rule
 rule
     <k> X:Expression[Index] = I:ValueResult => #write(X[Index],I) ...</k>
 
-rule [Assign-ArrayType-Partial]:
+rule [Assign-Array-ArrayType-Partial]:
+    <k> X:Expression[Index1] = #arrayExp(Y:Expression[Index2]) => #processArrayArray(X, Y, ListItem(Index1), ListItem(Index2)) ...</k>
+
+rule
+    <k> #processArrayArray(X:Expression[Index1], Y:Expression[Index2], IdxList1, IdxList2) => #processArrayArray(X, Y, ListItem(Index1)IdxList1, ListItem(Index2)IdxList2) ...</k>
+
+rule
+    <k> #processArrayArray(X:Id, Y:Id, ListItem(Index1)IdxList1, ListItem(Index2)IdxList2) => #copyArrayPartial(X, Y, T, Index1 *Int (L /Int I), IdxList1, Index2 *Int (L /Int I), IdxList2, L /Int I) ...</k>
+    <env> ... (X |-> #storedVar(_, T[I:Int], _, L)) (Y |-> #storedVar(_, T[I:Int], _, L))...</env>
+
+rule
+    <k> #copyArrayPartial(X, Y, T[I:Int], D1, ListItem(Index1)IdxList1, D2, ListItem(Index2)IdxList2, L) => #copyArrayPartial(X, Y, T, D1 +Int (Index1 *Int (L /Int I)), IdxList1, D2 +Int (Index2 *Int (L /Int I)), IdxList2, L /Int I) ...</k>
+
+rule
+    <k> #copyArrayPartial(X, Y, T[I:Int], D1, .List, D2, .List, L) => #copyArray(AddrX +Int D1, MX, AddrY +Int D2, MY, L, 0) ~> #end_Exp ...</k>
+    <env> ... (X |-> #storedVar(AddrX:Int, _:ArrayTypeName, MX, LX)) (Y |-> #storedVar(AddrY:Int, _:ArrayTypeName, MY, LY)) ...</env>
+    requires LX ==Int LY
+
+rule [Assign-Const-ArrayType-Partial]:
     <k> X:Expression[Index] = #tupleExp(E) => #processArrayExp(X, #tupleExp(E), ListItem(Index)) ...</k>
 
 rule
@@ -252,13 +270,20 @@ rule
     <k> #recordIndexLength(N, X, D, T[IdxLen], Len, L:List) => #recordIndexLength(N, X, D, T, Len, ListItem(IdxLen)L) ...</k>
 
 rule
-    <k> #recordIndexLength(N, X, D, T:ElementaryTypeName, Len, L:List) => #getAddress(N, X, D, 1, L) ...</k>
+    <k> #recordIndexLength(N, X, D, T:ElementaryTypeName, Len, L:List) => #getAddress(N, X, D, 1, L, X) ...</k>
 
 rule
-    <k> #getAddress(N, X:Id, D, Len, L) => N +Int D ...</k>
+    <k> #getAddress(N, X:Id, D, Len, .List, Y) => N +Int D ...</k>
 
 rule
-    <k> #getAddress(N, X:Expression[Index:Expression], D, Len, ListItem(IndexLen)L:List) => #getAddress(N, X, #getRelativeAddr(D, Index, Len), Len *Int IndexLen, L) ...</k>
+    <k> #getAddress(N, X:Id, D, Len, L, Y) => #arrayExp(Y) ...</k>
+    requires L =/=K .List
+
+rule
+    <k> #readAddress(#arrayExp(Y), M) => #arrayExp(Y) ...</k>
+
+rule
+    <k> #getAddress(N, X:Expression[Index:Expression], D, Len, ListItem(IndexLen)L:List, Y) => #getAddress(N, X, #getRelativeAddr(D, Index, Len), Len *Int IndexLen, L, Y) ...</k>
 
 rule
     <k> #getRelativeAddr(D, Index:Int, Len) => D +Int Index *Int Len ...</k>

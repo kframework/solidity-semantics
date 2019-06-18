@@ -184,7 +184,7 @@ syntax VariableDefinition ::= "var" Id
 syntax KResult ::= Value | Values
 
 syntax Value
-       ::= ValueResult | #tupleExp(ExpressionList) | #array(Id)
+       ::= ValueResult | #tupleExp(ExpressionList) | #array(Id) | #arrayExp(Expression)
 
 syntax Values
        ::= List{Value, ","}
@@ -274,11 +274,13 @@ syntax SolidityItem ::= #exeStmt(Statement)
                       | #assignArray(Id, ExpressionList, Expression, Expression, TypeName) 		[strict(3,4)]
                       | #copyArray(Int, MemFlag, Int, MemFlag, Int, Int)
                       | #processArrayExp(Expression, Value, List)
+                      | #processArrayArray(Expression, Expression, List, List)
                       | #assignArrayPartial(Id, ExpressionList, TypeName, Int, List, Int)
+                      | #copyArrayPartial(Id, Id, TypeName, Int, List, Int, List, Int)
 
 syntax AbnormalTerminationCode ::= "#continue#" | "#break#" | "#return#" | "#transfer-failed#"
 
-syntax Expression ::= #getAddress(Int, Expression, Expression, Int, List)							[strict(3)]
+syntax Expression ::= #getAddress(Int, Expression, Expression, Int, List, Expression)							[strict(3)]
                     | #recordIndexLength(Int, Expression, Int, TypeName, Int, List)
                     | #getIndexAddress(Int, Expression, Int, TypeName, Int)
                     | #getRelativeAddr(Int, Expression, Int) 													[strict(2)]
