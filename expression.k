@@ -125,7 +125,7 @@ rule
     <k> [E:ExpressionList] => #tupleExp(E) ...</k>
 
 rule
-    <k> #read(X:Id) => #array(X) ...</k>
+    <k> #read(X:Id) => #arrayExp(X) ...</k>
     <env> ... X |-> #storedVar(_, _:ArrayTypeName, _, _) ...</env>
 
 rule
@@ -140,21 +140,6 @@ rule [Keyword-This]:
 rule [Assign-NonArrayType]:
     <k> X:Id = I:Value => #write(X,I) ...</k>
     <env> ... X |-> #storedVar(_, _:NonArrayType, _, _) ...</env>
-
-/* =========================================================================================
-This rule handles the assignment of a constant array to array "X", e.g., X = [1,2,3]
-    Addr: the starting (logical) address of array "X"
-    L   : the total number of slots occupied by array "X"
-    I   : the number of elements of the top dimention
-
-    If L/I is not equal to 1, it means that "X" consists of more than one dimention
--------------------------------------------------------------------------------------------*/
-rule [Assign-ArrayType-Const]:
-    <k> X:Id = #tupleExp(E) => #assignArray(X, E, Addr, L /Int I, T) ~> #end_Exp ...</k>
-    <env> ... X |-> #storedVar(Addr:Int, T[I:Int], _, L) ...</env>
-//==========================================================================================
-
-
 /* =========================================================================================
 This rule recursively assigns constant values (tuples) to each dimention of array "X"
     Addr: the starting (logical) address to write values in
@@ -183,22 +168,6 @@ This rule terminates the assignment of constant values to an array.
 -------------------------------------------------------------------------*/
 rule
     <k> #assignArray(X, .ExpressionList, Addr, L, T) => . ...</k>
-//=========================================================================
-
-
-/* ========================================================================================
-This rule triggers the deep copy of array "Y" to array "X"
-    AddrX   : starting (logical) address of array "X"
-    AddrY   : starting (logical) address of array "Y"
-    LX      : the number of elements in array "X"
-    LY      : the number of elements in array "Y"
-
-    ??: I would suggest to replace #array(Y) with its content, i.e., #tupleExp(E)
-------------------------------------------------------------------------------------------*/
-rule [Assign-ArrayType-Array]:
-    <k> X:Id = #array(Y:Id) => #copyArray(AddrX, MX, AddrY, MY, LX, 0) ~> #end_Exp ...</k>
-    <env> ... (X |-> #storedVar(AddrX:Int, _:ArrayTypeName, MX, LX)) (Y |-> #storedVar(AddrY:Int, _:ArrayTypeName, MY, LY)) ...</env>
-    requires LX ==Int LY
 //=========================================================================================
 
 
@@ -222,7 +191,6 @@ This rule terminates the copy of arrays.
 ----------------------------------------------------------------*/
 rule
     <k> #copyArray(AddrX, MX, AddrY, MY, L, L) => . ...</k>
-//===============================================================
 
 rule
     <k> X:Expression[Index] => #read(X[Index]) ...</k>
@@ -231,28 +199,40 @@ rule
     <k> X:Expression[Index] = I:ValueResult => #write(X[Index],I) ...</k>
 
 rule [Assign-Array-ArrayType-Partial]:
-    <k> X:Expression[Index1] = #arrayExp(Y:Expression[Index2]) => #processArrayArray(X, Y, ListItem(Index1), ListItem(Index2)) ...</k>
+    <k> X:Expression = #arrayExp(Y:Expression) => #processArray(X, Y, .List, .List) ...</k>
 
 rule
-    <k> #processArrayArray(X:Expression[Index1], Y:Expression[Index2], IdxList1, IdxList2) => #processArrayArray(X, Y, ListItem(Index1)IdxList1, ListItem(Index2)IdxList2) ...</k>
+    <k> #processArray(X:Expression[Index1], Y, IdxList1, IdxList2) => #processArrayIndex(X, Y, #left, Index1, IdxList1, IdxList2) ...</k>
 
 rule
-    <k> #processArrayArray(X:Id, Y:Id, ListItem(Index1)IdxList1, ListItem(Index2)IdxList2) => #copyArrayPartial(X, Y, T, Index1 *Int (L /Int I), IdxList1, Index2 *Int (L /Int I), IdxList2, L /Int I) ...</k>
-    <env> ... (X |-> #storedVar(_, T[I:Int], _, L)) (Y |-> #storedVar(_, T[I:Int], _, L))...</env>
+    <k> #processArrayIndex(X, Y, #left, Index1:Int, IdxList1, IdxList2) => #processArray(X, Y, ListItem(Index1)IdxList1, IdxList2) ...</k>
 
 rule
-    <k> #copyArrayPartial(X, Y, T[I:Int], D1, ListItem(Index1)IdxList1, D2, ListItem(Index2)IdxList2, L) => #copyArrayPartial(X, Y, T, D1 +Int (Index1 *Int (L /Int I)), IdxList1, D2 +Int (Index2 *Int (L /Int I)), IdxList2, L /Int I) ...</k>
+    <k> #processArray(X:Id, Y[Index2], IdxList1, IdxList2) => #processArrayIndex(X:Id, Y, #right, Index2, IdxList1, IdxList2) ...</k>
 
 rule
-    <k> #copyArrayPartial(X, Y, T[I:Int], D1, .List, D2, .List, L) => #copyArray(AddrX +Int D1, MX, AddrY +Int D2, MY, L, 0) ~> #end_Exp ...</k>
-    <env> ... (X |-> #storedVar(AddrX:Int, _:ArrayTypeName, MX, LX)) (Y |-> #storedVar(AddrY:Int, _:ArrayTypeName, MY, LY)) ...</env>
-    requires LX ==Int LY
+    <k> #processArrayIndex(X:Id, Y, #right, Index2:Int, IdxList1, IdxList2) => #processArray(X, Y, IdxList1, ListItem(Index2)IdxList2) ...</k>
+
+rule
+    <k> #processArray(X:Id, Y:Id, IdxList1, IdxList2) => #copyArrayArrayPartial(X, Y, T1, T2, 0, IdxList1, 0, IdxList2, L1, L2) ...</k>
+    <env> ... (X |-> #storedVar(_, T1, _, L1)) (Y |-> #storedVar(_, T2, _, L2))...</env>
+
+rule
+    <k> #copyArrayArrayPartial(X, Y, T1[I1:Int], T2, D1, ListItem(Index1)IdxList1, D2, IdxList2, L1, L2) => #copyArrayArrayPartial(X, Y, T1, T2, D1 +Int (Index1 *Int (L1 /Int I1)), IdxList1, D2, IdxList2, L1 /Int I1, L2) ...</k>
+
+rule
+    <k> #copyArrayArrayPartial(X, Y, T1, T2[I2:Int], D1, .List, D2, ListItem(Index2)IdxList2, L1, L2) => #copyArrayArrayPartial(X, Y, T1, T2, D1, .List, D2 +Int (Index2 *Int (L2 /Int I2)), IdxList2, L1, L2 /Int I2) ...</k>
+
+rule
+    <k> #copyArrayArrayPartial(X, Y, T1, T2, D1, .List, D2, .List, L1, L2) => #copyArray(AddrX +Int D1, MX, AddrY +Int D2, MY, L1, 0) ~> #end_Exp ...</k>
+    <env> ... (X |-> #storedVar(AddrX:Int, _:ArrayTypeName, MX, _)) (Y |-> #storedVar(AddrY:Int, _:ArrayTypeName, MY, _)) ...</env>
+    requires L1 ==Int L2
 
 /* ===============================================================================================================
 This rule triggers #processArrayExp to handle the case of constant assignment to sub-array, e.g., A[1] = [2,3,4]
 */
 rule [Assign-Const-ArrayType-Partial]:
-    <k> X:Expression[Index] = #tupleExp(E) => #processArrayExp(X, #tupleExp(E), ListItem(Index)) ...</k>
+    <k> X:Expression = #tupleExp(E) => #processArrayExp(X, #tupleExp(E), .List) ...</k>
 /* ==================================================================================================================
 These two rules help to obtain the (array-access) indexes in reversed order, e.g., A[1][2][3] to 3 2 1
 And, then trigger the #assignArrayPartial rules for constant assignment to sub-array
@@ -261,8 +241,8 @@ rule
     <k> #processArrayExp(X:Expression[Index], #tupleExp(E), IdxList) => #processArrayExp(X, #tupleExp(E), ListItem(Index)IdxList) ...</k>
 
 rule
-    <k> #processArrayExp(X:Id, #tupleExp(E), ListItem(Index)IdxList) => #assignArrayPartial(X, E, T, Index *Int (L /Int I), IdxList, L /Int I) ...</k>
-    <env> ... X |-> #storedVar(_, T[I:Int], _, L) ...</env>
+    <k> #processArrayExp(X:Id, #tupleExp(E), IdxList) => #assignArrayPartial(X, E, T, 0, IdxList, L) ...</k>
+    <env> ... X |-> #storedVar(_, T, _, L) ...</env>
 //===================================================================================================================
 /* ==================================================================================================================
 These two rules recursively calculate the offset (from the starting address of the array) to be assigned in
@@ -297,7 +277,6 @@ rule
     <k> #readArray(X:Id, Y:IndexAccess) => #readAddress(#getIndexAddress(N, Y, 0, T, Len), M) ...</k>
     <env> ... X |-> #storedVar(N:Int, T:ArrayTypeName, M, Len) ...</env>
 
-
 /* ==============================================================================================
 This rule helps to get the actual logical address for <IndexAccess> of an array
     N   : starting (logical) address of the array
@@ -310,6 +289,7 @@ This rule triggers #recordIndexLength rule to recursively obtain the actual logi
 
     ??: it seems that "D" will always be 0 and not used
 -----------------------------------------------------------------------------------------------*/
+
 rule
     <k> #getIndexAddress(N, X, D, T, Len) => #recordIndexLength(N, X, D, T, Len, .List) ...</k>
 //===============================================================================================
@@ -325,11 +305,13 @@ These two rules help to obtain the length of each dimension in reversed order, e
 
 Once the list is obtained, the #getAddress rule is invoked to get the actual logical address of <IndexAccess>
 -------------------------------------------------------------------------------------------------------------*/
+
 rule
     <k> #recordIndexLength(N, X, D, T[IdxLen], Len, L:List) => #recordIndexLength(N, X, D, T, Len, ListItem(IdxLen)L) ...</k>
 
 rule
     <k> #recordIndexLength(N, X, D, T:ElementaryTypeName, Len, L:List) => #getAddress(N, X, D, 1, L, X) ...</k>
+
 //============================================================================================================
 
 
@@ -342,6 +324,7 @@ These three rules calculate the actual logical address of <IndexAccess>
     L   : a list to record the length of each dimension in reversed order
     Y   : the original <IndexAccess> expression
 --------------------------------------------------------------------*/
+
 rule
     <k> #getAddress(N, X:Id, D, Len, .List, Y) => N +Int D ...</k>
 
@@ -349,9 +332,6 @@ rule
 rule
     <k> #getAddress(N, X:Id, D, Len, L, Y) => #arrayExp(Y) ...</k>
     requires L =/=K .List
-
-rule
-    <k> #getAddress(N, X:Expression[Index:Expression], D, Len, ListItem(IndexLen)L:List, Y) => #getAddress(N, X, #getRelativeAddr(D, Index, Len), Len *Int IndexLen, L, Y) ...</k>
 //=====================================================================================================
 
 
@@ -367,6 +347,12 @@ rule
 
 rule
     <k> #readAddress(#arrayExp(Y), M) => #arrayExp(Y) ...</k>
+
+rule
+    <k> #getAddress(N, X:Expression[Index:Expression], D, Len, ListItem(IndexLen)L:List, Y) => #getAddress(N, X, #getRelativeAddr(D, Index, Len), Len *Int IndexLen, L, Y) ...</k>
+
+rule
+    <k> #getRelativeAddr(D, Index:Int, Len) => D +Int Index *Int Len ...</k>
 
 rule [Read-Local-Variables]:
     <k> #readAddress(N, #mem) => I ...</k>
