@@ -45,7 +45,7 @@ If you haven't already setup K's OCaml dependencies more recently than February 
 ./.build/k/k-distribution/src/main/scripts/bin/k-configure-opam-dev
 ```
 
-**NOTE**: It may prove useful to first do `rm -rf ~/.opam` if you've setup K projcets in the past and are experiencing trouble with the newest opam libraries.
+**NOTE**: It may prove useful to first do `rm -rf ~/.opam` if you've setup K projects in the past and are experiencing trouble with the newest opam libraries.
           This is a fairly destructive operation, and will break any other projects that depend on specific locally installed ocaml packages.
 
 Finally, you can install repository specific dependencies and build the semantics:
@@ -64,7 +64,7 @@ This Repository
 
 The following files constitute the KSolidity semantics:
 
--   [configuration.k](configuration.k) is the KSolidity *configuration*, or state defintion.
+-   [configuration.k](configuration.k) is the KSolidity *configuration*, or state definition.
 -   [contract.k](contract.k) defines the semantics of defining and loading contracts into the state.
 -   [driver.k](driver.k) loads and runs tests from the test-set.
 -   [expression.k](expression.k) defines the semantics of Solidity expressions.
